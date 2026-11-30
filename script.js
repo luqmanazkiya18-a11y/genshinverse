@@ -1,5 +1,7 @@
 /* ============================================================================
-   LUQMAN'S TEYVAT CHRONICLE — 3D CELESTIA LOADER, 3D AI MODELS, VOICE & WISH
+   LUQMAN'S TEYVAT CHRONICLE — FULL INTEGRATED SCRIPT.JS
+   Fitur: Celestia Gate 3D Detail, 3D AI Models (Anti-CORS), Voice Line,
+          ChatGPT Voice Mode, Triple Persona Groq AI & Genshin Wish Simulator
    Arsitek & Pengembang: Luqman
    ============================================================================ */
 
@@ -12,6 +14,7 @@ function getCharIcons(codeName) {
 }
 
 function applyAvatarWithFallback(imgEl, iconsObj) {
+    if (!imgEl || !iconsObj) return;
     imgEl.src = iconsObj.primary;
     imgEl.onerror = () => {
         if (imgEl.src !== iconsObj.fallback) {
@@ -152,7 +155,7 @@ const LUQMAN_TRIVIA_LIST = [
     {
         tag: "ARSIP #01 • ARSITEK TEYVAT",
         title: "Pencipta Ruang Digital Teyvat",
-        body: "Luqman merancang antarmuka ini lengkap dengan jembatan Celestia 3D, model 3D karakter, voice line, dan percakapan suara real-time."
+        body: "Luqman merancang antarmuka ini lengkap dengan jembatan & gerbang Celestia 3D, model 3D karakter, voice line, dan percakapan suara real-time."
     },
     {
         tag: "ARSIP #02 • RESONANSI ELEMEN",
@@ -194,104 +197,237 @@ const MODEL_LABELS = {
 };
 
 /* ============================================================================
-   1. LOADING SCREEN 3D JEMBATAN CELESTIA (100% MIRIP GENSHIN IMPACT ASLI)
+   1. LOADING SCREEN 3D JEMBATAN & GERBANG CELESTIA DETAIL (GENSHIN IMPACT ASLI)
    ============================================================================ */
 function initCelestia3DLoader() {
     const canvas = document.getElementById("celestia-3d-canvas");
     if (!canvas || typeof THREE === "undefined") return;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0xd8ebfc, 0.014);
+    scene.fog = new THREE.FogExp2(0xdceeff, 0.011);
 
-    const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 200);
-    camera.position.set(0, 4.2, 18);
-    camera.lookAt(0, 2.2, -20);
+    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 250);
+    camera.position.set(0, 4.8, 22);
+    camera.lookAt(0, 4.2, -35);
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-    // Pencahayaan Celestia Cerah
-    const ambient = new THREE.AmbientLight(0xffffff, 0.85);
+    // Pencahayaan Celestia
+    const ambient = new THREE.AmbientLight(0xffffff, 0.9);
     scene.add(ambient);
 
-    const sunLight = new THREE.DirectionalLight(0xfff4d6, 1.1);
-    sunLight.position.set(10, 25, -30);
+    const sunLight = new THREE.DirectionalLight(0xfff5dc, 1.25);
+    sunLight.position.set(12, 32, -25);
     scene.add(sunLight);
 
-    // Jembatan Marmer Putih Celestia
-    const bridgeGroup = new THREE.Group();
-    const stoneMat = new THREE.MeshStandardMaterial({
-        color: 0xf4f1ea,
-        roughness: 0.35,
-        metalness: 0.1
+    const backGlowLight = new THREE.PointLight(0xfff0b3, 2.5, 45);
+    backGlowLight.position.set(0, 7, -56);
+    scene.add(backGlowLight);
+
+    // Material Marmer Putih, Emas Celestia & Cahaya Portal
+    const marbleMat = new THREE.MeshStandardMaterial({
+        color: 0xf7f4ec,
+        roughness: 0.3,
+        metalness: 0.08
+    });
+    const trimStoneMat = new THREE.MeshStandardMaterial({
+        color: 0xe3decb,
+        roughness: 0.4,
+        metalness: 0.12
     });
     const goldMat = new THREE.MeshStandardMaterial({
-        color: 0xd4af37,
-        roughness: 0.25,
-        metalness: 0.8,
-        emissive: 0x6b5314,
-        emissiveIntensity: 0.3
+        color: 0xd9b24c,
+        roughness: 0.22,
+        metalness: 0.85,
+        emissive: 0x7a5c14,
+        emissiveIntensity: 0.35
+    });
+    const portalLightMat = new THREE.MeshBasicMaterial({
+        color: 0xfff8dc,
+        transparent: true,
+        opacity: 0.92
     });
 
-    const bridgeFloor = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.6, 90), stoneMat);
-    bridgeFloor.position.set(0, 0, -25);
-    bridgeGroup.add(bridgeFloor);
+    const bridgeGroup = new THREE.Group();
 
-    // Garis Emas di Tengah Jembatan
-    const goldStrip = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.64, 90), goldMat);
-    goldStrip.position.set(0, 0, -25);
-    bridgeGroup.add(goldStrip);
+    // Lantai Jembatan Marmer + Trotoar Emas
+    const mainDeck = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.7, 92), marbleMat);
+    mainDeck.position.set(0, 0, -24);
+    bridgeGroup.add(mainDeck);
 
-    // Pilar-pilar Klasik di Kiri & Kanan Jembatan
-    for (let z = 6; z >= -60; z -= 8) {
-        [-3.4, 3.4].forEach(x => {
-            const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 4.6, 12), stoneMat);
-            pillar.position.set(x, 2.3, z);
-            bridgeGroup.add(pillar);
+    [-3.7, 3.7].forEach(x => {
+        const curb = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.95, 92), trimStoneMat);
+        curb.position.set(x, 0.15, -24);
+        bridgeGroup.add(curb);
 
-            const cap = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.3, 0.9), goldMat);
-            cap.position.set(x, 4.7, z);
-            bridgeGroup.add(cap);
+        const goldLine = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.0, 92), goldMat);
+        goldLine.position.set(x, 0.18, -24);
+        bridgeGroup.add(goldLine);
+    });
+
+    const centerRunner = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.74, 92), goldMat);
+    centerRunner.position.set(0, 0, -24);
+    bridgeGroup.add(centerRunner);
+
+    // Pilar-pilar Klasik di Sepanjang Jembatan
+    for (let z = 10; z >= -46; z -= 9) {
+        [-3.6, 3.6].forEach(x => {
+            const base = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.5, 1.1), trimStoneMat);
+            base.position.set(x, 0.65, z);
+
+            const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.38, 4.8, 16), marbleMat);
+            shaft.position.set(x, 3.2, z);
+
+            const goldRing = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.05, 8, 24), goldMat);
+            goldRing.rotation.x = Math.PI / 2;
+            goldRing.position.set(x, 4.8, z);
+
+            const capital = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.38, 1.05), goldMat);
+            capital.position.set(x, 5.75, z);
+
+            bridgeGroup.add(base, shaft, goldRing, capital);
         });
     }
 
-    // Gerbang Celestia Agung di Ujung Jembatan
-    const gateGroup = new THREE.Group();
-    gateGroup.position.set(0, 5.5, -52);
+    // Undakan Tangga Agung Menuju Gerbang Celestia
+    for (let s = 0; s < 5; s++) {
+        const step = new THREE.Mesh(
+            new THREE.BoxGeometry(11 - s * 0.4, 0.42, 6 - s * 0.8),
+            s % 2 === 0 ? marbleMat : trimStoneMat
+        );
+        step.position.set(0, 0.3 + s * 0.38, -48 - s * 0.75);
+        bridgeGroup.add(step);
+    }
 
-    const leftDoor = new THREE.Mesh(new THREE.BoxGeometry(3.2, 10, 0.5), stoneMat);
-    leftDoor.position.set(-1.65, 0, 0);
-    const rightDoor = new THREE.Mesh(new THREE.BoxGeometry(3.2, 10, 0.5), stoneMat);
-    rightDoor.position.set(1.65, 0, 0);
+    // =========================================================================
+    // KONSTRUKSI DETAIL GERBANG CELESTIA AGUNG
+    // =========================================================================
+    const celestiaGate = new THREE.Group();
+    celestiaGate.position.set(0, 2.1, -52);
 
-    const gateArch = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.35, 12, 36, Math.PI), goldMat);
-    gateArch.position.set(0, 4.5, 0);
+    // Portal Cahaya Putih Keemasan di Balik Pintu
+    const portalBackdrop = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 11.5), portalLightMat);
+    portalBackdrop.position.set(0, 5.6, -0.35);
+    celestiaGate.add(portalBackdrop);
 
-    gateGroup.add(leftDoor, rightDoor, gateArch);
-    bridgeGroup.add(gateGroup);
+    // Dua Pilar Utama Gerbang (Kiri & Kanan) dengan Mahkota Emas
+    [-4.1, 4.1].forEach(x => {
+        const mainPillar = new THREE.Mesh(new THREE.BoxGeometry(1.35, 12.2, 1.45), marbleMat);
+        mainPillar.position.set(x, 6.1, 0);
+
+        const pillarTrim = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.45, 1.6), goldMat);
+        pillarTrim.position.set(x, 12.3, 0);
+
+        const pillarSpire = new THREE.Mesh(new THREE.ConeGeometry(0.65, 2.2, 4), goldMat);
+        pillarSpire.position.set(x, 13.6, 0);
+
+        // Ornamen Berlian Emas pada Badan Pilar
+        for (let y = 2.5; y <= 10.5; y += 2.6) {
+            const diamond = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), goldMat);
+            diamond.position.set(x, y, 0.8);
+            celestiaGate.add(diamond);
+        }
+
+        celestiaGate.add(mainPillar, pillarTrim, pillarSpire);
+    });
+
+    // Lengkungan Atas Gerbang Bertingkat (Outer Arch, Inner Arch & Crest)
+    const outerArch = new THREE.Mesh(new THREE.TorusGeometry(4.35, 0.48, 16, 48, Math.PI), marbleMat);
+    outerArch.position.set(0, 11.6, 0);
+
+    const goldArchRim = new THREE.Mesh(new THREE.TorusGeometry(3.85, 0.22, 12, 48, Math.PI), goldMat);
+    goldArchRim.position.set(0, 11.6, 0.15);
+
+    const innerArch = new THREE.Mesh(new THREE.TorusGeometry(3.45, 0.32, 12, 48, Math.PI), trimStoneMat);
+    innerArch.position.set(0, 11.6, 0);
+
+    celestiaGate.add(outerArch, goldArchRim, innerArch);
+
+    // Lambang Bintang Celestia (Primogem 8-Point Star) di Puncak Gerbang
+    const crestGroup = new THREE.Group();
+    crestGroup.position.set(0, 16.5, 0.25);
+
+    const starV = new THREE.Mesh(new THREE.OctahedronGeometry(0.95, 0), goldMat);
+    starV.scale.set(0.55, 1.45, 0.35);
+
+    const starH = new THREE.Mesh(new THREE.OctahedronGeometry(0.95, 0), goldMat);
+    starH.scale.set(1.45, 0.55, 0.35);
+
+    const haloRing = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.08, 12, 36), goldMat);
+    crestGroup.add(starV, starH, haloRing);
+    celestiaGate.add(crestGroup);
+
+    // Fungsi Membuat Daun Pintu Berukir Detail (Engsel di Sisi Luar agar Berayun Alami)
+    function createDetailedDoorLeaf(side) {
+        const pivot = new THREE.Group();
+        pivot.position.set(side * 3.4, 5.8, 0.1);
+
+        const leafWidth = 3.35;
+        const leafHeight = 11.4;
+        const offsetX = -side * (leafWidth / 2);
+
+        const slab = new THREE.Mesh(new THREE.BoxGeometry(leafWidth, leafHeight, 0.36), marbleMat);
+        slab.position.set(offsetX, 0, 0);
+        pivot.add(slab);
+
+        // Bingkai Emas Keliling Daun Pintu
+        const frameOuter = new THREE.Mesh(new THREE.BoxGeometry(leafWidth - 0.25, leafHeight - 0.3, 0.42), goldMat);
+        frameOuter.position.set(offsetX, 0, 0);
+        pivot.add(frameOuter);
+
+        const innerPanel = new THREE.Mesh(new THREE.BoxGeometry(leafWidth - 0.65, leafHeight - 0.7, 0.46), trimStoneMat);
+        innerPanel.position.set(offsetX, 0, 0);
+        pivot.add(innerPanel);
+
+        // Ukiran Panel Geometris & Medali Emas di Tengah Pintu
+        [-3.2, 0, 3.2].forEach(py => {
+            const boxRelief = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.3, 0.52), goldMat);
+            boxRelief.position.set(offsetX, py, 0);
+            pivot.add(boxRelief);
+
+            const boxCenter = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.95, 0.55), marbleMat);
+            boxCenter.position.set(offsetX, py, 0);
+            pivot.add(boxCenter);
+        });
+
+        // Cincin Pegangan Pintu Emas di Sisi Tengah
+        const handleRing = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.06, 10, 24), goldMat);
+        handleRing.position.set(offsetX - side * 1.15, -0.3, 0.32);
+        pivot.add(handleRing);
+
+        return pivot;
+    }
+
+    const leftDoorPivot = createDetailedDoorLeaf(-1);
+    const rightDoorPivot = createDetailedDoorLeaf(1);
+    celestiaGate.add(leftDoorPivot, rightDoorPivot);
+
+    bridgeGroup.add(celestiaGate);
     scene.add(bridgeGroup);
 
-    // Lautan Awan & Partikel Cahaya Celestia
+    // Lautan Awan & Partikel Cahaya Surgawi
     const cloudGeo = new THREE.BufferGeometry();
-    const cloudCount = 320;
+    const cloudCount = 420;
     const cloudPos = new Float32Array(cloudCount * 3);
     for (let i = 0; i < cloudCount * 3; i += 3) {
-        cloudPos[i] = (Math.random() - 0.5) * 90;
-        cloudPos[i + 1] = (Math.random() - 0.5) * 18 + 2;
-        cloudPos[i + 2] = -Math.random() * 85 + 15;
+        cloudPos[i] = (Math.random() - 0.5) * 110;
+        cloudPos[i + 1] = (Math.random() - 0.5) * 22 + 3;
+        cloudPos[i + 2] = -Math.random() * 95 + 18;
     }
     cloudGeo.setAttribute("position", new THREE.BufferAttribute(cloudPos, 3));
     const cloudMat = new THREE.PointsMaterial({
         color: 0xffffff,
-        size: 0.45,
+        size: 0.55,
         transparent: true,
-        opacity: 0.85
+        opacity: 0.88
     });
     const clouds = new THREE.Points(cloudGeo, cloudMat);
     scene.add(clouds);
 
     let isDoorOpening = false;
+    let doorOpenProgress = 0;
     let loaderActive = true;
 
     window.triggerCelestiaDoorOpen = () => {
@@ -306,17 +442,19 @@ function initCelestia3DLoader() {
         if (!loaderActive) return;
         requestAnimationFrame(animate);
 
-        // Gerak kamera melayang maju perlahan seperti di login Genshin
+        crestGroup.rotation.z += 0.008;
+
         if (!isDoorOpening) {
-            camera.position.z -= 0.015;
-            if (camera.position.z < 6) camera.position.z = 18;
+            camera.position.z -= 0.016;
+            if (camera.position.z < 4) camera.position.z = 22;
         } else {
-            leftDoor.position.x -= 0.08;
-            rightDoor.position.x += 0.08;
-            camera.position.z -= 0.45;
+            doorOpenProgress = Math.min(1, doorOpenProgress + 0.025);
+            leftDoorPivot.rotation.y = doorOpenProgress * 1.3;
+            rightDoorPivot.rotation.y = -doorOpenProgress * 1.3;
+            camera.position.z -= 0.55;
         }
 
-        clouds.rotation.y += 0.0006;
+        clouds.rotation.y += 0.0007;
         renderer.render(scene, camera);
     }
 
@@ -331,7 +469,7 @@ function initCelestia3DLoader() {
 }
 
 /* ============================================================================
-   2. MODEL 3D INTERAKTIF TIAP AI (THREE.JS HOLOGRAM STAGE & ELEMENTAL ARTIFACT)
+   2. MODEL 3D KARAKTER STYLIZED UTUH (ANTI-CORS & AUTO-RESIZE SAAT TAB DIBUKA)
    ============================================================================ */
 class Character3DStage {
     constructor(canvasId) {
@@ -339,89 +477,77 @@ class Character3DStage {
         if (!this.canvas || typeof THREE === "undefined") return;
 
         this.scene = new THREE.Scene();
-        this.camera = new THREE.PerspectiveCamera(45, this.canvas.clientWidth / this.canvas.clientHeight, 0.1, 100);
-        this.camera.position.set(0, 0.3, 4.6);
+        this.camera = new THREE.PerspectiveCamera(42, 300 / 245, 0.1, 100);
+        this.camera.position.set(0, 0.45, 4.4);
+        this.camera.lookAt(0, 0.1, 0);
 
         this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true });
-        this.renderer.setSize(this.canvas.clientWidth || 300, this.canvas.clientHeight || 245);
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-        // Cahaya Panggung 3D
+        // Pencahayaan 3-Titik agar Model 3D Terlihat Jelas & Berdimensi
         const ambient = new THREE.AmbientLight(0xffffff, 0.95);
         this.scene.add(ambient);
 
-        this.pointLight = new THREE.PointLight(0x74d4ff, 1.8, 20);
-        this.pointLight.position.set(2, 3, 4);
-        this.scene.add(this.pointLight);
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
+        keyLight.position.set(3, 5, 5);
+        this.scene.add(keyLight);
+
+        this.rimLight = new THREE.PointLight(0x74d4ff, 2.2, 15);
+        this.rimLight.position.set(-2.5, 2.5, -2);
+        this.scene.add(this.rimLight);
 
         this.rootGroup = new THREE.Group();
         this.scene.add(this.rootGroup);
 
-        // Pedestal Emas Genshin di Bawah Karakter
-        const baseGeo = new THREE.CylinderGeometry(1.15, 1.35, 0.14, 32);
-        const baseMat = new THREE.MeshStandardMaterial({
-            color: 0xd4af37,
-            metalness: 0.85,
-            roughness: 0.25
-        });
-        const pedestal = new THREE.Mesh(baseGeo, baseMat);
-        pedestal.position.y = -1.35;
+        // Pedestal Emas Genshin
+        const pedestal = new THREE.Mesh(
+            new THREE.CylinderGeometry(1.12, 1.32, 0.14, 36),
+            new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.85, roughness: 0.25 })
+        );
+        pedestal.position.y = -1.28;
         this.rootGroup.add(pedestal);
 
         // Cincin Orbit Elemen 3D
         this.outerRing = new THREE.Mesh(
-            new THREE.TorusGeometry(1.38, 0.025, 12, 64),
+            new THREE.TorusGeometry(1.36, 0.025, 12, 64),
             new THREE.MeshBasicMaterial({ color: 0x74d4ff })
         );
-        this.outerRing.rotation.x = Math.PI / 2.4;
-        this.outerRing.position.y = -0.2;
+        this.outerRing.rotation.x = Math.PI / 2.35;
+        this.outerRing.position.y = -0.35;
         this.rootGroup.add(this.outerRing);
 
-        this.innerRing = new THREE.Mesh(
-            new THREE.TorusGeometry(1.05, 0.02, 12, 48),
-            new THREE.MeshBasicMaterial({ color: 0xffd166 })
-        );
-        this.innerRing.rotation.x = -Math.PI / 3;
-        this.rootGroup.add(this.innerRing);
+        // Grup Model 3D Karakter (Dibangun dengan Geometri 3D Penuh)
+        this.avatarGroup = new THREE.Group();
+        this.rootGroup.add(this.avatarGroup);
 
-        // Kristal Vision / Artefak Mengambang di Samping Karakter
+        // Vision Kristal Mengambang di Samping Karakter
         this.crystal = new THREE.Mesh(
-            new THREE.OctahedronGeometry(0.24, 0),
+            new THREE.OctahedronGeometry(0.22, 0),
             new THREE.MeshStandardMaterial({
                 color: 0x74d4ff,
                 emissive: 0x38bdf8,
-                emissiveIntensity: 0.65,
+                emissiveIntensity: 0.7,
                 roughness: 0.15
             })
         );
-        this.crystal.position.set(1.15, 0.55, 0.35);
+        this.crystal.position.set(1.05, 0.65, 0.25);
         this.rootGroup.add(this.crystal);
-
-        // Bidang Karakter 3D (Standee Beresolusi Tinggi dengan Efek Kedalaman)
-        this.charPlaneMat = new THREE.MeshBasicMaterial({
-            color: 0xffffff,
-            transparent: true,
-            side: THREE.DoubleSide
-        });
-        this.charMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.15, 2.15), this.charPlaneMat);
-        this.charMesh.position.y = -0.15;
-        this.rootGroup.add(this.charMesh);
 
         // Partikel 3D Mengelilingi Karakter
         const pGeo = new THREE.BufferGeometry();
-        const pCount = 55;
+        const pCount = 65;
         const pArr = new Float32Array(pCount * 3);
         for (let i = 0; i < pCount * 3; i += 3) {
-            pArr[i] = (Math.random() - 0.5) * 3.2;
-            pArr[i + 1] = (Math.random() - 0.5) * 2.8;
-            pArr[i + 2] = (Math.random() - 0.5) * 2.2;
+            pArr[i] = (Math.random() - 0.5) * 3.0;
+            pArr[i + 1] = (Math.random() - 0.5) * 2.6;
+            pArr[i + 2] = (Math.random() - 0.5) * 2.0;
         }
         pGeo.setAttribute("position", new THREE.BufferAttribute(pArr, 3));
         this.particlesMat = new THREE.PointsMaterial({ color: 0x74d4ff, size: 0.07 });
         this.particles = new THREE.Points(pGeo, this.particlesMat);
         this.rootGroup.add(this.particles);
 
-        // Interaksi Drag Mouse / Touch untuk Memutar Model 3D
+        // Drag Mouse / Touch untuk Memutar Model 3D
         this.isDragging = false;
         this.prevX = 0;
         this.targetRotY = 0;
@@ -437,56 +563,166 @@ class Character3DStage {
             if (!this.isDragging) return;
             const delta = e.clientX - this.prevX;
             this.prevX = e.clientX;
-            this.targetRotY += delta * 0.012;
+            this.targetRotY += delta * 0.015;
         });
 
+        // Auto-Resize setiap kali container 3D muncul dari tab tersembunyi
+        if (typeof ResizeObserver !== "undefined" && this.canvas.parentElement) {
+            const ro = new ResizeObserver(() => this.syncSize());
+            ro.observe(this.canvas.parentElement);
+        }
+        window.addEventListener("resize", () => this.syncSize());
+
         this.clock = new THREE.Clock();
+        this.buildCharacterMesh("ayaka");
+        this.syncSize();
         this.animate();
     }
 
-    setCharacter(profile) {
+    syncSize() {
+        if (!this.canvas || !this.renderer) return;
+        const wrap = this.canvas.parentElement;
+        const w = (wrap && wrap.clientWidth > 0) ? wrap.clientWidth : 300;
+        const h = (wrap && wrap.clientHeight > 0) ? wrap.clientHeight : 245;
+        this.camera.aspect = w / h;
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(w, h, false);
+    }
+
+    buildCharacterMesh(personaKey) {
+        while (this.avatarGroup.children.length > 0) {
+            this.avatarGroup.remove(this.avatarGroup.children[0]);
+        }
+
+        const skinMat = new THREE.MeshStandardMaterial({ color: 0xffe6d5, roughness: 0.55 });
+        const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.8, roughness: 0.25 });
+
+        const palette = {
+            ayaka: { hair: 0xb8d4f0, dress: 0x1e3a5f, accent: 0xf472b6, eye: 0x60a5fa },
+            citlali: { hair: 0xf5b0d6, dress: 0x3b1d5e, accent: 0x38bdf8, eye: 0xc084fc },
+            furina: { hair: 0xf1f5f9, dress: 0x1d4ed8, accent: 0x7dd3fc, eye: 0x2563eb }
+        }[personaKey] || { hair: 0xb8d4f0, dress: 0x1e3a5f, accent: 0xf472b6, eye: 0x60a5fa };
+
+        const hairMat = new THREE.MeshStandardMaterial({ color: palette.hair, roughness: 0.4 });
+        const dressMat = new THREE.MeshStandardMaterial({ color: palette.dress, roughness: 0.45 });
+        const accentMat = new THREE.MeshStandardMaterial({ color: palette.accent, roughness: 0.35 });
+        const eyeMat = new THREE.MeshBasicMaterial({ color: palette.eye });
+
+        // 1. Kepala & Rambut 3D
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 24), skinMat);
+        head.position.y = 0.62;
+        this.avatarGroup.add(head);
+
+        const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.45, 24, 24), hairMat);
+        hairBack.position.set(0, 0.65, -0.06);
+        this.avatarGroup.add(hairBack);
+
+        // Mata Anime 3D
+        [-0.14, 0.14].forEach(ex => {
+            const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 12), eyeMat);
+            eye.position.set(ex, 0.61, 0.38);
+            this.avatarGroup.add(eye);
+        });
+
+        // Poni & Rambut Samping
+        [-0.38, 0.38].forEach(sx => {
+            const sideLock = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.85, 12), hairMat);
+            sideLock.position.set(sx, 0.25, 0.12);
+            this.avatarGroup.add(sideLock);
+        });
+
+        // 2. Torso & Gaun Elemen 3D
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 0.55, 20), dressMat);
+        torso.position.y = 0.02;
+        this.avatarGroup.add(torso);
+
+        const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.68, 0.95, 28), dressMat);
+        skirt.position.y = -0.62;
+        this.avatarGroup.add(skirt);
+
+        const skirtTrim = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.035, 10, 32), accentMat);
+        skirtTrim.rotation.x = Math.PI / 2;
+        skirtTrim.position.y = -1.06;
+        this.avatarGroup.add(skirtTrim);
+
+        // Pita / Ornamen Dada
+        const bow = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), accentMat);
+        bow.position.set(0, 0.16, 0.26);
+        this.avatarGroup.add(bow);
+
+        // Lengan Kiri & Kanan
+        [-0.36, 0.36].forEach(ax => {
+            const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.56, 12), skinMat);
+            arm.position.set(ax, -0.02, 0.05);
+            arm.rotation.z = ax < 0 ? 0.32 : -0.32;
+            this.avatarGroup.add(arm);
+        });
+
+        // 3. Aksesori Khas Tiap Karakter
+        if (personaKey === "ayaka") {
+            const ponytail = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.85, 14), hairMat);
+            ponytail.position.set(0, 0.55, -0.46);
+            ponytail.rotation.x = 0.45;
+
+            const hairpin = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.025, 8, 20), goldMat);
+            hairpin.position.set(0, 0.88, -0.28);
+
+            const fan = new THREE.Mesh(new THREE.CircleGeometry(0.34, 16, 0, Math.PI), accentMat);
+            fan.position.set(0.46, 0.05, 0.28);
+            fan.rotation.z = -0.35;
+
+            this.avatarGroup.add(ponytail, hairpin, fan);
+        } else if (personaKey === "citlali") {
+            const headband = new THREE.Mesh(new THREE.TorusGeometry(0.43, 0.04, 10, 28), goldMat);
+            headband.rotation.x = Math.PI / 2.2;
+            headband.position.y = 0.84;
+
+            const itzpapa = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.22), accentMat);
+            itzpapa.position.set(-0.55, -0.15, 0.25);
+            itzpapa.rotation.z = 0.3;
+
+            this.avatarGroup.add(headband, itzpapa);
+        } else if (personaKey === "furina") {
+            const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.04, 24), dressMat);
+            hatBrim.position.set(0.12, 1.04, 0.02);
+            hatBrim.rotation.z = -0.22;
+
+            const hatTop = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.32, 24), dressMat);
+            hatTop.position.set(0.16, 1.2, 0.02);
+            hatTop.rotation.z = -0.22;
+
+            const hatRibbon = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.245, 0.07, 24), accentMat);
+            hatRibbon.position.set(0.13, 1.09, 0.02);
+            hatRibbon.rotation.z = -0.22;
+
+            this.avatarGroup.add(hatBrim, hatTop, hatRibbon);
+        }
+    }
+
+    setCharacter(personaKey, profile) {
         if (!this.scene) return;
-        const loader = new THREE.TextureLoader();
-        loader.setCrossOrigin("anonymous");
-
-        const applyTex = (url, fallbackUrl) => {
-            loader.load(
-                url,
-                (tex) => {
-                    this.charPlaneMat.map = tex;
-                    this.charPlaneMat.needsUpdate = true;
-                },
-                undefined,
-                () => {
-                    if (fallbackUrl) applyTex(fallbackUrl, null);
-                }
-            );
-        };
-
-        applyTex(profile.icons.primary, profile.icons.fallback);
-
+        this.buildCharacterMesh(personaKey);
         this.outerRing.material.color.setHex(profile.themeColor);
         this.crystal.material.color.setHex(profile.themeColor);
         this.crystal.material.emissive.setHex(profile.themeColor);
-        this.pointLight.color.setHex(profile.themeColor);
+        this.rimLight.color.setHex(profile.themeColor);
         this.particlesMat.color.setHex(profile.accentColor);
+        this.syncSize();
     }
 
     animate() {
         requestAnimationFrame(() => this.animate());
         const t = this.clock.getElapsedTime();
 
-        // Gerak bernapas lembut & rotasi interaktif
-        this.charMesh.position.y = -0.15 + Math.sin(t * 2.2) * 0.06;
+        this.avatarGroup.position.y = Math.sin(t * 2.2) * 0.05;
         if (!this.isDragging) {
-            this.targetRotY = Math.sin(t * 0.7) * 0.22;
+            this.targetRotY = Math.sin(t * 0.75) * 0.32;
         }
         this.rootGroup.rotation.y += (this.targetRotY - this.rootGroup.rotation.y) * 0.08;
 
         this.outerRing.rotation.z = t * 0.65;
-        this.innerRing.rotation.y = -t * 0.85;
         this.crystal.rotation.y = t * 1.4;
-        this.crystal.position.y = 0.55 + Math.sin(t * 3) * 0.08;
+        this.crystal.position.y = 0.65 + Math.sin(t * 3) * 0.08;
         this.particles.rotation.y = t * 0.25;
 
         this.renderer.render(this.scene, this.camera);
@@ -513,7 +749,7 @@ class TeyvatVoiceEngine {
 
     cleanTextForSpeech(rawText) {
         return rawText
-            .replace(/\*[^*]+\*/g, "") // Hapus deskripsi aksi *...* agar suara fokus pada dialog
+            .replace(/\*[^*]+\*/g, "")
             .replace(/[#*_`~]/g, "")
             .replace(/\s+/g, " ")
             .trim();
@@ -531,7 +767,6 @@ class TeyvatVoiceEngine {
         utterance.pitch = profile.voiceSettings?.pitch || 1.15;
         utterance.rate = profile.voiceSettings?.rate || 1.0;
 
-        // Pilih suara wanita berbahasa Indonesia/Asia bila tersedia di perangkat
         const voices = this.synth.getVoices();
         const idFemale = voices.find(v => v.lang.includes("id") && /female|gadis|damayanti|google/i.test(v.name))
             || voices.find(v => v.lang.includes("id"));
@@ -569,7 +804,7 @@ class TeyvatVoiceEngine {
 class TeyvatCompanionBrain {
     constructor() {
         this.apiUrl = "https://api.groq.com/openai/v1/chat/completions";
-        this.apiKey = localStorage.getItem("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") || "";
+        this.apiKey = localStorage.getItem("luqman_user_groq_key") || "";
 
         const savedModel = localStorage.getItem("luqman_ayaka_model");
         this.model = ACTIVE_GROQ_MODELS.includes(savedModel) ? savedModel : "openai/gpt-oss-120b";
@@ -751,13 +986,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const GENSHIN_TIPS = [
         "Teyvat memiliki hukumnya sendiri...",
-        "Membangun Jembatan Celestia & Menyelaraskan Tujuh Elemen...",
+        "Membangun Jembatan & Gerbang Celestia 3D...",
         "Memuat Model 3D Kamisato Ayaka, Citlali & Furina...",
         "Menyiapkan Sistem Voice Line & Percakapan Suara Real-Time..."
     ];
 
     setTimeout(() => {
-        hoyoSplash.classList.add("hide-splash");
+        if (hoyoSplash) hoyoSplash.classList.add("hide-splash");
     }, 1500);
 
     let progress = 0;
@@ -765,34 +1000,38 @@ document.addEventListener("DOMContentLoaded", () => {
         progress += 2;
         if (progress > 100) progress = 100;
 
-        loadPercent.textContent = `${progress}%`;
+        if (loadPercent) loadPercent.textContent = `${progress}%`;
         const litCount = Math.floor((progress / 100) * elIcons.length);
         elIcons.forEach((el, idx) => {
             if (idx < litCount) el.classList.add("lit");
         });
 
         const tipIndex = Math.min(Math.floor((progress / 100) * GENSHIN_TIPS.length), GENSHIN_TIPS.length - 1);
-        loadTip.textContent = GENSHIN_TIPS[tipIndex];
+        if (loadTip) loadTip.textContent = GENSHIN_TIPS[tipIndex];
 
-        if (progress < 40) loadLabel.textContent = "Memverifikasi integritas data Irminsul...";
-        else if (progress < 80) loadLabel.textContent = "Merender Model 3D & Resonansi Elemen...";
-        else loadLabel.textContent = "Gerbang Celestia siap dibuka!";
+        if (loadLabel) {
+            if (progress < 40) loadLabel.textContent = "Memverifikasi integritas data Irminsul...";
+            else if (progress < 80) loadLabel.textContent = "Merender Gerbang Celestia & Model 3D...";
+            else loadLabel.textContent = "Gerbang Celestia siap dibuka!";
+        }
 
         if (progress >= 100) {
             clearInterval(loadTimer);
-            enterBtn.classList.remove("hidden");
+            if (enterBtn) enterBtn.classList.remove("hidden");
         }
     }, 55);
 
-    enterBtn.addEventListener("click", () => {
-        playGateSound();
-        if (window.triggerCelestiaDoorOpen) window.triggerCelestiaDoorOpen();
-        whiteFlash.classList.add("active");
-        setTimeout(() => {
-            loader.classList.add("fade-out");
-            if (window.stopCelestia3D) window.stopCelestia3D();
-        }, 700);
-    });
+    if (enterBtn) {
+        enterBtn.addEventListener("click", () => {
+            playGateSound();
+            if (window.triggerCelestiaDoorOpen) window.triggerCelestiaDoorOpen();
+            if (whiteFlash) whiteFlash.classList.add("active");
+            setTimeout(() => {
+                if (loader) loader.classList.add("fade-out");
+                if (window.stopCelestia3D) window.stopCelestia3D();
+            }, 850);
+        });
+    }
 
     // 2. Trivia Interaktif
     let currentTriviaIndex = 0;
@@ -803,6 +1042,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const nextTriviaBtn = document.getElementById("next-trivia-btn");
 
     function renderTrivia(index) {
+        if (!triviaCategory || !triviaHeading || !triviaBody || !triviaDots) return;
         currentTriviaIndex = index;
         const item = LUQMAN_TRIVIA_LIST[index];
         triviaCategory.textContent = item.tag;
@@ -818,9 +1058,11 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
     renderTrivia(0);
-    nextTriviaBtn.addEventListener("click", () => {
-        renderTrivia((currentTriviaIndex + 1) % LUQMAN_TRIVIA_LIST.length);
-    });
+    if (nextTriviaBtn) {
+        nextTriviaBtn.addEventListener("click", () => {
+            renderTrivia((currentTriviaIndex + 1) % LUQMAN_TRIVIA_LIST.length);
+        });
+    }
 
     // 3. Navigasi Halaman & Sub-Tab
     const transitionOverlay = document.getElementById("page-transition-overlay");
@@ -836,8 +1078,8 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!targetPage || targetPage.classList.contains("active-page") || isTransitioning) return;
 
             isTransitioning = true;
-            transitionLabel.textContent = labelText;
-            transitionOverlay.classList.add("active");
+            if (transitionLabel) transitionLabel.textContent = labelText;
+            if (transitionOverlay) transitionOverlay.classList.add("active");
             playGateSound();
 
             setTimeout(() => {
@@ -847,11 +1089,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 document.querySelectorAll(".hud-nav .page-switch-btn").forEach(navBtn => {
                     navBtn.classList.toggle("active", navBtn.dataset.target === targetId);
                 });
+                stage3D.syncSize();
                 window.scrollTo({ top: 0, behavior: "instant" });
             }, 380);
 
             setTimeout(() => {
-                transitionOverlay.classList.remove("active");
+                if (transitionOverlay) transitionOverlay.classList.remove("active");
                 isTransitioning = false;
             }, 780);
         });
@@ -862,7 +1105,9 @@ document.addEventListener("DOMContentLoaded", () => {
             document.querySelectorAll(".sub-tab-btn[data-subtab]").forEach(b => b.classList.remove("active"));
             document.querySelectorAll(".sub-section").forEach(s => s.classList.remove("active"));
             btn.classList.add("active");
-            document.getElementById(btn.dataset.subtab).classList.add("active");
+            const targetSub = document.getElementById(btn.dataset.subtab);
+            if (targetSub) targetSub.classList.add("active");
+            stage3D.syncSize();
         });
     });
 
@@ -908,25 +1153,29 @@ document.addEventListener("DOMContentLoaded", () => {
     const userInput = document.getElementById("user-input");
     const sendBtn = document.getElementById("send-btn");
 
-    apiKeyInput.value = companion.apiKey;
-    modelSelect.value = companion.model;
-    activeModelBadge.textContent = MODEL_LABELS[companion.model] || companion.model;
+    if (apiKeyInput) apiKeyInput.value = companion.apiKey;
+    if (modelSelect) modelSelect.value = companion.model;
+    if (activeModelBadge) activeModelBadge.textContent = MODEL_LABELS[companion.model] || companion.model;
 
-    ttsAutoToggle.addEventListener("click", () => {
-        voiceEngine.autoSpeak = !voiceEngine.autoSpeak;
-        ttsAutoToggle.classList.toggle("active", voiceEngine.autoSpeak);
-        ttsAutoToggle.textContent = voiceEngine.autoSpeak ? "Auto-Suara: ON" : "Auto-Suara: OFF";
-        if (!voiceEngine.autoSpeak) voiceEngine.stopSpeaking();
-    });
+    if (ttsAutoToggle) {
+        ttsAutoToggle.addEventListener("click", () => {
+            voiceEngine.autoSpeak = !voiceEngine.autoSpeak;
+            ttsAutoToggle.classList.toggle("active", voiceEngine.autoSpeak);
+            ttsAutoToggle.textContent = voiceEngine.autoSpeak ? "Auto-Suara: ON" : "Auto-Suara: OFF";
+            if (!voiceEngine.autoSpeak) voiceEngine.stopSpeaking();
+        });
+    }
 
-    playVoicelineBtn.addEventListener("click", () => {
-        const profile = companion.getActiveProfile();
-        const idx = parseInt(voicelineSelect.value, 10) || 0;
-        const line = profile.voiceLines[idx];
-        if (!line) return;
-        voicelineSubtitle.textContent = `“${line.text}”`;
-        voiceEngine.speak(line.text, profile);
-    });
+    if (playVoicelineBtn) {
+        playVoicelineBtn.addEventListener("click", () => {
+            const profile = companion.getActiveProfile();
+            const idx = parseInt(voicelineSelect.value, 10) || 0;
+            const line = profile.voiceLines[idx];
+            if (!line) return;
+            if (voicelineSubtitle) voicelineSubtitle.textContent = `“${line.text}”`;
+            voiceEngine.speak(line.text, profile);
+        });
+    }
 
     function renderPersonaUI(personaKey) {
         voiceEngine.stopSpeaking();
@@ -938,38 +1187,41 @@ document.addEventListener("DOMContentLoaded", () => {
             b.classList.toggle("active", b.dataset.persona === personaKey);
         });
 
-        charVisionBadge.textContent = profile.visionBadge;
+        if (charVisionBadge) charVisionBadge.textContent = profile.visionBadge;
         applyAvatarWithFallback(chatHeaderAvatar, profile.icons);
-        stage3D.setCharacter(profile);
+        stage3D.setCharacter(personaKey, profile);
 
-        // Isi daftar Voice Line karakter aktif
-        voicelineSelect.innerHTML = "";
-        profile.voiceLines.forEach((vl, idx) => {
-            const opt = document.createElement("option");
-            opt.value = idx;
-            opt.textContent = vl.title;
-            voicelineSelect.appendChild(opt);
-        });
-        voicelineSubtitle.textContent = `“${profile.voiceLines[0].text}”`;
+        if (voicelineSelect) {
+            voicelineSelect.innerHTML = "";
+            profile.voiceLines.forEach((vl, idx) => {
+                const opt = document.createElement("option");
+                opt.value = idx;
+                opt.textContent = vl.title;
+                voicelineSelect.appendChild(opt);
+            });
+        }
+        if (voicelineSubtitle) voicelineSubtitle.textContent = `“${profile.voiceLines[0].text}”`;
 
-        charNameEl.textContent = profile.name;
-        chatHeaderName.textContent = profile.name;
-        charSubtitleEl.textContent = profile.subtitle;
-        charBondBadge.textContent = profile.bondBadge;
-        meterLabelEl.textContent = profile.meterLabel;
-        obsessionVal.textContent = `${session.level}%`;
-        obsessionBar.style.width = `${session.level}%`;
-        moodIndicator.textContent = profile.defaultMood;
-        typingStatus.textContent = profile.idleTyping;
-        userInput.placeholder = profile.placeholder;
+        if (charNameEl) charNameEl.textContent = profile.name;
+        if (chatHeaderName) chatHeaderName.textContent = profile.name;
+        if (charSubtitleEl) charSubtitleEl.textContent = profile.subtitle;
+        if (charBondBadge) charBondBadge.textContent = profile.bondBadge;
+        if (meterLabelEl) meterLabelEl.textContent = profile.meterLabel;
+        if (obsessionVal) obsessionVal.textContent = `${session.level}%`;
+        if (obsessionBar) obsessionBar.style.width = `${session.level}%`;
+        if (moodIndicator) moodIndicator.textContent = profile.defaultMood;
+        if (typingStatus) typingStatus.textContent = profile.idleTyping;
+        if (userInput) userInput.placeholder = profile.placeholder;
 
-        chatMessages.innerHTML = "";
-        appendMessage("ai", profile.name, profile.welcomeText, false);
+        if (chatMessages) {
+            chatMessages.innerHTML = "";
+            appendMessage("ai", profile.name, profile.welcomeText, false);
 
-        session.history.forEach(msg => {
-            if (msg.role === "user") appendMessage("user", "Traveler", msg.content, false);
-            else if (msg.role === "assistant") appendMessage("ai", profile.name, msg.content, false);
-        });
+            session.history.forEach(msg => {
+                if (msg.role === "user") appendMessage("user", "Traveler", msg.content, false);
+                else if (msg.role === "assistant") appendMessage("ai", profile.name, msg.content, false);
+            });
+        }
     }
 
     document.querySelectorAll(".persona-btn").forEach(btn => {
@@ -1007,11 +1259,13 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch (e) {}
 
         voiceEngine.recognition.onstart = () => {
-            micDictateBtn.classList.add("recording");
+            if (micDictateBtn) micDictateBtn.classList.add("recording");
             if (autoSubmitMode) {
-                voiceStateTitle.textContent = "Mendengarkan suaramu...";
-                voiceMicToggleBtn.classList.add("active");
-                voiceMicToggleBtn.textContent = "🎙️ Mic Aktif";
+                if (voiceStateTitle) voiceStateTitle.textContent = "Mendengarkan suaramu...";
+                if (voiceMicToggleBtn) {
+                    voiceMicToggleBtn.classList.add("active");
+                    voiceMicToggleBtn.textContent = "🎙️ Mic Aktif";
+                }
             }
         };
 
@@ -1021,8 +1275,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 transcript += event.results[i][0].transcript;
             }
             if (autoSubmitMode) {
-                voiceLiveTranscript.textContent = transcript || "Mendengarkan...";
-            } else {
+                if (voiceLiveTranscript) voiceLiveTranscript.textContent = transcript || "Mendengarkan...";
+            } else if (userInput) {
                 userInput.value = transcript;
             }
 
@@ -1032,16 +1286,18 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
         voiceEngine.recognition.onerror = (event) => {
-            micDictateBtn.classList.remove("recording");
+            if (micDictateBtn) micDictateBtn.classList.remove("recording");
             if (autoSubmitMode && event.error !== "aborted") {
-                voiceStateTitle.textContent = "Suara tidak terdengar, klik Mic Aktif untuk ulang.";
-                voiceMicToggleBtn.classList.remove("active");
-                voiceMicToggleBtn.textContent = "🎙️ Klik untuk Bicara";
+                if (voiceStateTitle) voiceStateTitle.textContent = "Suara tidak terdengar, klik Mic Aktif untuk ulang.";
+                if (voiceMicToggleBtn) {
+                    voiceMicToggleBtn.classList.remove("active");
+                    voiceMicToggleBtn.textContent = "🎙️ Klik untuk Bicara";
+                }
             }
         };
 
         voiceEngine.recognition.onend = () => {
-            micDictateBtn.classList.remove("recording");
+            if (micDictateBtn) micDictateBtn.classList.remove("recording");
         };
 
         voiceEngine.recognition.start();
@@ -1049,21 +1305,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function handleLiveVoiceTurn(spokenText) {
         const profile = companion.getActiveProfile();
-        voiceStateTitle.textContent = `${profile.name} sedang berpikir...`;
+        if (voiceStateTitle) voiceStateTitle.textContent = `${profile.name} sedang berpikir...`;
         companion.setCredentials(apiKeyInput.value, modelSelect.value);
 
         appendMessage("user", "Traveler (Suara)", spokenText, false);
 
         try {
             const result = await companion.askCompanion(spokenText);
-            obsessionVal.textContent = `${result.emotion.level}%`;
-            obsessionBar.style.width = `${result.emotion.level}%`;
-            moodIndicator.textContent = result.emotion.mood;
+            if (obsessionVal) obsessionVal.textContent = `${result.emotion.level}%`;
+            if (obsessionBar) obsessionBar.style.width = `${result.emotion.level}%`;
+            if (moodIndicator) moodIndicator.textContent = result.emotion.mood;
             appendMessage("ai", profile.name, result.reply, true);
 
             if (isLiveVoiceModalOpen) {
-                voiceStateTitle.textContent = `${profile.name} sedang berbicara...`;
-                voiceLiveTranscript.textContent = voiceEngine.cleanTextForSpeech(result.reply);
+                if (voiceStateTitle) voiceStateTitle.textContent = `${profile.name} sedang berbicara...`;
+                if (voiceLiveTranscript) voiceLiveTranscript.textContent = voiceEngine.cleanTextForSpeech(result.reply);
                 voiceEngine.speak(result.reply, profile, () => {
                     if (isLiveVoiceModalOpen) {
                         startVoiceRecognition(true);
@@ -1071,74 +1327,91 @@ document.addEventListener("DOMContentLoaded", () => {
                 });
             }
         } catch (err) {
-            voiceStateTitle.textContent = "Terjadi kendala koneksi AI";
-            voiceLiveTranscript.textContent = err.message;
+            if (voiceStateTitle) voiceStateTitle.textContent = "Terjadi kendala koneksi AI";
+            if (voiceLiveTranscript) voiceLiveTranscript.textContent = err.message;
         }
     }
 
-    // Tombol Mic Dictation di sebelah textarea
-    micDictateBtn.addEventListener("click", () => {
-        startVoiceRecognition(false);
-    });
+    if (micDictateBtn) {
+        micDictateBtn.addEventListener("click", () => {
+            startVoiceRecognition(false);
+        });
+    }
 
-    // Tombol Buka Live Voice Chat ala ChatGPT
-    openVoiceModeBtn.addEventListener("click", () => {
-        const profile = companion.getActiveProfile();
-        isLiveVoiceModalOpen = true;
-        voiceModeCharBadge.textContent = `${profile.name.toUpperCase()} • LIVE VOICE MODE`;
-        applyAvatarWithFallback(voiceModalAvatar, profile.icons);
-        voiceLiveTranscript.textContent = "Bicaralah sekarang... Sistem akan otomatis mengirim ucapanmu ke AI.";
-        voiceModal.classList.remove("hidden");
-        startVoiceRecognition(true);
-    });
+    if (openVoiceModeBtn) {
+        openVoiceModeBtn.addEventListener("click", () => {
+            const profile = companion.getActiveProfile();
+            isLiveVoiceModalOpen = true;
+            if (voiceModeCharBadge) voiceModeCharBadge.textContent = `${profile.name.toUpperCase()} • LIVE VOICE MODE`;
+            applyAvatarWithFallback(voiceModalAvatar, profile.icons);
+            if (voiceLiveTranscript) voiceLiveTranscript.textContent = "Bicaralah sekarang... Sistem akan otomatis mengirim ucapanmu ke AI.";
+            if (voiceModal) voiceModal.classList.remove("hidden");
+            startVoiceRecognition(true);
+        });
+    }
 
-    closeVoiceModalBtn.addEventListener("click", () => {
-        isLiveVoiceModalOpen = false;
-        voiceModal.classList.add("hidden");
-        voiceEngine.stopSpeaking();
-        try { voiceEngine.recognition?.abort(); } catch (e) {}
-    });
+    if (closeVoiceModalBtn) {
+        closeVoiceModalBtn.addEventListener("click", () => {
+            isLiveVoiceModalOpen = false;
+            if (voiceModal) voiceModal.classList.add("hidden");
+            voiceEngine.stopSpeaking();
+            try { voiceEngine.recognition?.abort(); } catch (e) {}
+        });
+    }
 
-    voiceMicToggleBtn.addEventListener("click", () => {
-        startVoiceRecognition(true);
-    });
+    if (voiceMicToggleBtn) {
+        voiceMicToggleBtn.addEventListener("click", () => {
+            startVoiceRecognition(true);
+        });
+    }
 
-    voiceInterruptBtn.addEventListener("click", () => {
-        voiceEngine.stopSpeaking();
-        voiceStateTitle.textContent = "Suara dihentikan. Klik Mic untuk bicara lagi.";
-    });
+    if (voiceInterruptBtn) {
+        voiceInterruptBtn.addEventListener("click", () => {
+            voiceEngine.stopSpeaking();
+            if (voiceStateTitle) voiceStateTitle.textContent = "Suara dihentikan. Klik Mic untuk bicara lagi.";
+        });
+    }
 
     // 6. Pengaturan API Groq & Submit Form Chat
-    modelSelect.addEventListener("change", () => {
-        companion.setCredentials(apiKeyInput.value, modelSelect.value);
-        activeModelBadge.textContent = MODEL_LABELS[companion.model] || companion.model;
-        showFeedback(`✓ Model diubah ke ${MODEL_LABELS[companion.model]}.`, "#74d4ff");
-    });
-
-    toggleKeyBtn.addEventListener("click", () => {
-        const isPass = apiKeyInput.type === "password";
-        apiKeyInput.type = isPass ? "text" : "password";
-        toggleKeyBtn.textContent = isPass ? "🙈" : "👁️";
-    });
-
-    saveKeyBtn.addEventListener("click", () => {
-        companion.setCredentials(apiKeyInput.value, modelSelect.value);
-        activeModelBadge.textContent = MODEL_LABELS[companion.model] || companion.model;
-        showFeedback("✓ API Key pribadimu tersimpan di browser.", "#4ade80");
-    });
-
-    testKeyBtn.addEventListener("click", async () => {
-        showFeedback("⏳ Menguji koneksi ke Groq...", "#74d4ff");
-        try {
-            await companion.testConnection(apiKeyInput.value);
+    if (modelSelect) {
+        modelSelect.addEventListener("change", () => {
             companion.setCredentials(apiKeyInput.value, modelSelect.value);
-            showFeedback("✓ Koneksi berhasil! API Key aktif.", "#4ade80");
-        } catch (err) {
-            showFeedback(`✕ ${err.message}`, "#ff6b9d");
-        }
-    });
+            if (activeModelBadge) activeModelBadge.textContent = MODEL_LABELS[companion.model] || companion.model;
+            showFeedback(`✓ Model diubah ke ${MODEL_LABELS[companion.model]}.`, "#74d4ff");
+        });
+    }
+
+    if (toggleKeyBtn) {
+        toggleKeyBtn.addEventListener("click", () => {
+            const isPass = apiKeyInput.type === "password";
+            apiKeyInput.type = isPass ? "text" : "password";
+            toggleKeyBtn.textContent = isPass ? "🙈" : "👁️";
+        });
+    }
+
+    if (saveKeyBtn) {
+        saveKeyBtn.addEventListener("click", () => {
+            companion.setCredentials(apiKeyInput.value, modelSelect.value);
+            if (activeModelBadge) activeModelBadge.textContent = MODEL_LABELS[companion.model] || companion.model;
+            showFeedback("✓ API Key pribadimu tersimpan di browser.", "#4ade80");
+        });
+    }
+
+    if (testKeyBtn) {
+        testKeyBtn.addEventListener("click", async () => {
+            showFeedback("⏳ Menguji koneksi ke Groq...", "#74d4ff");
+            try {
+                await companion.testConnection(apiKeyInput.value);
+                companion.setCredentials(apiKeyInput.value, modelSelect.value);
+                showFeedback("✓ Koneksi berhasil! API Key aktif.", "#4ade80");
+            } catch (err) {
+                showFeedback(`✕ ${err.message}`, "#ff6b9d");
+            }
+        });
+    }
 
     function showFeedback(text, color) {
+        if (!apiFeedback) return;
         apiFeedback.style.color = color;
         apiFeedback.textContent = text;
         setTimeout(() => {
@@ -1149,58 +1422,68 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 4500);
     }
 
-    document.getElementById("clear-chat").addEventListener("click", () => {
-        companion.resetMemory();
-        renderPersonaUI(companion.currentPersonaKey);
-    });
+    const clearChatBtn = document.getElementById("clear-chat");
+    if (clearChatBtn) {
+        clearChatBtn.addEventListener("click", () => {
+            companion.resetMemory();
+            renderPersonaUI(companion.currentPersonaKey);
+        });
+    }
 
-    userInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" && !e.shiftKey) {
-            e.preventDefault();
-            chatForm.dispatchEvent(new Event("submit"));
-        }
-    });
-
-    chatForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const text = userInput.value.trim();
-        if (!text) return;
-
-        companion.setCredentials(apiKeyInput.value, modelSelect.value);
-        const profile = companion.getActiveProfile();
-
-        appendMessage("user", "Traveler", text, false);
-        userInput.value = "";
-        setLoading(true);
-
-        try {
-            const result = await companion.askCompanion(text);
-            obsessionVal.textContent = `${result.emotion.level}%`;
-            obsessionBar.style.width = `${result.emotion.level}%`;
-            moodIndicator.textContent = result.emotion.mood;
-            appendMessage("ai", profile.name, result.reply, true);
-
-            if (voiceEngine.autoSpeak) {
-                voiceEngine.speak(result.reply, profile);
+    if (userInput) {
+        userInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                chatForm.dispatchEvent(new Event("submit"));
             }
-        } catch (err) {
-            appendMessage("ai", "System Ley Line", `⚠️ ${err.message}`, false);
-        } finally {
-            setLoading(false);
-        }
-    });
+        });
+    }
+
+    if (chatForm) {
+        chatForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            companion.setCredentials(apiKeyInput.value, modelSelect.value);
+            const profile = companion.getActiveProfile();
+
+            appendMessage("user", "Traveler", text, false);
+            userInput.value = "";
+            setLoading(true);
+
+            try {
+                const result = await companion.askCompanion(text);
+                if (obsessionVal) obsessionVal.textContent = `${result.emotion.level}%`;
+                if (obsessionBar) obsessionBar.style.width = `${result.emotion.level}%`;
+                if (moodIndicator) moodIndicator.textContent = result.emotion.mood;
+                appendMessage("ai", profile.name, result.reply, true);
+
+                if (voiceEngine.autoSpeak) {
+                    voiceEngine.speak(result.reply, profile);
+                }
+            } catch (err) {
+                appendMessage("ai", "System Ley Line", `⚠️ ${err.message}`, false);
+            } finally {
+                setLoading(false);
+            }
+        });
+    }
 
     function setLoading(loading) {
         const profile = companion.getActiveProfile();
-        userInput.disabled = loading;
-        sendBtn.disabled = loading;
-        typingStatus.textContent = loading
-            ? `${profile.name} (${MODEL_LABELS[companion.model] || companion.model}) sedang merangkai kata untukmu...`
-            : profile.idleTyping;
-        if (!loading) userInput.focus();
+        if (userInput) userInput.disabled = loading;
+        if (sendBtn) sendBtn.disabled = loading;
+        if (typingStatus) {
+            typingStatus.textContent = loading
+                ? `${profile.name} (${MODEL_LABELS[companion.model] || companion.model}) sedang merangkai kata untukmu...`
+                : profile.idleTyping;
+        }
+        if (!loading && userInput) userInput.focus();
     }
 
     function appendMessage(role, sender, rawText, useTypewriter) {
+        if (!chatMessages) return;
         const profile = companion.getActiveProfile();
         const key = companion.currentPersonaKey;
         const wrapper = document.createElement("div");
@@ -1287,27 +1570,33 @@ const wishResults = document.getElementById("wish-results");
 
 function updatePrimogems(amount) {
     primogems += amount;
-    primoDisplay.textContent = primogems;
-    hudPrimoDisplay.textContent = primogems;
+    if (primoDisplay) primoDisplay.textContent = primogems;
+    if (hudPrimoDisplay) hudPrimoDisplay.textContent = primogems;
 }
 
-document.getElementById("add-primo-btn").addEventListener("click", () => updatePrimogems(1600));
-document.getElementById("hud-add-primo").addEventListener("click", () => updatePrimogems(1600));
+const addPrimoBtn = document.getElementById("add-primo-btn");
+if (addPrimoBtn) addPrimoBtn.addEventListener("click", () => updatePrimogems(1600));
 
-document.getElementById("condense-resin-btn").addEventListener("click", () => {
-    if (resin < 40) {
-        alert("Original Resin tidak cukup (butuh 40 Resin). Tunggu pemulihan otomatis!");
-        return;
-    }
-    resin -= 40;
-    resinDisplay.textContent = resin;
-    updatePrimogems(60);
-});
+const hudAddPrimoBtn = document.getElementById("hud-add-primo");
+if (hudAddPrimoBtn) hudAddPrimoBtn.addEventListener("click", () => updatePrimogems(1600));
+
+const condenseResinBtn = document.getElementById("condense-resin-btn");
+if (condenseResinBtn) {
+    condenseResinBtn.addEventListener("click", () => {
+        if (resin < 40) {
+            alert("Original Resin tidak cukup (butuh 40 Resin). Tunggu pemulihan otomatis!");
+            return;
+        }
+        resin -= 40;
+        if (resinDisplay) resinDisplay.textContent = resin;
+        updatePrimogems(60);
+    });
+}
 
 setInterval(() => {
     if (resin < 200) {
         resin++;
-        resinDisplay.textContent = resin;
+        if (resinDisplay) resinDisplay.textContent = resin;
     }
 }, 4000);
 
@@ -1402,44 +1691,53 @@ function showRevealCharacter(index) {
     currentRevealIndex = index;
     const charData = activeWishPulls[index];
 
-    meteorStage.classList.add("hidden");
-    revealStage.classList.remove("hidden");
+    if (meteorStage) meteorStage.classList.add("hidden");
+    if (revealStage) revealStage.classList.remove("hidden");
 
-    revealBgGlow.className = `reveal-bg-glow star-${charData.star}`;
+    if (revealBgGlow) revealBgGlow.className = `reveal-bg-glow star-${charData.star}`;
     applyAvatarWithFallback(revealCharImg, getCharIcons(charData.code));
 
-    revealElement.textContent = `${charData.element} • ${charData.region}`;
-    revealName.textContent = charData.name;
-    revealStars.textContent = "★".repeat(charData.star);
-    revealSubtitle.textContent = `"${charData.title}" • ${charData.constellation}`;
-    revealQuote.textContent = `“${charData.quote}”`;
-    revealCounter.textContent = `${index + 1} / ${activeWishPulls.length} • Klik layar untuk lanjut`;
+    if (revealElement) revealElement.textContent = `${charData.element} • ${charData.region}`;
+    if (revealName) revealName.textContent = charData.name;
+    if (revealStars) revealStars.textContent = "★".repeat(charData.star);
+    if (revealSubtitle) revealSubtitle.textContent = `"${charData.title}" • ${charData.constellation}`;
+    if (revealQuote) revealQuote.textContent = `“${charData.quote}”`;
+    if (revealCounter) revealCounter.textContent = `${index + 1} / ${activeWishPulls.length} • Klik layar untuk lanjut`;
 }
 
 function finishWishCinematic() {
     clearTimeout(meteorTimeout);
-    wishOverlay.classList.add("hidden");
-    meteorStage.classList.add("hidden");
-    revealStage.classList.add("hidden");
+    if (wishOverlay) wishOverlay.classList.add("hidden");
+    if (meteorStage) meteorStage.classList.add("hidden");
+    if (revealStage) revealStage.classList.add("hidden");
     renderWishSummaryGrid(activeWishPulls);
 }
 
-document.getElementById("skip-wish-btn").addEventListener("click", (e) => {
-    e.stopPropagation();
-    clearTimeout(meteorTimeout);
-    showRevealCharacter(0);
-});
+const skipWishBtn = document.getElementById("skip-wish-btn");
+if (skipWishBtn) {
+    skipWishBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        clearTimeout(meteorTimeout);
+        showRevealCharacter(0);
+    });
+}
 
-document.getElementById("skip-reveal-btn").addEventListener("click", (e) => {
-    e.stopPropagation();
-    finishWishCinematic();
-});
+const skipRevealBtn = document.getElementById("skip-reveal-btn");
+if (skipRevealBtn) {
+    skipRevealBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        finishWishCinematic();
+    });
+}
 
-revealStage.addEventListener("click", () => {
-    showRevealCharacter(currentRevealIndex + 1);
-});
+if (revealStage) {
+    revealStage.addEventListener("click", () => {
+        showRevealCharacter(currentRevealIndex + 1);
+    });
+}
 
 function renderWishSummaryGrid(pulls) {
+    if (!wishResults) return;
     wishResults.innerHTML = "";
     pulls.forEach(charData => {
         const card = document.createElement("div");
@@ -1500,17 +1798,19 @@ function doWish(count) {
         pulls.push(charData);
     }
 
-    pityDisplay.textContent = pityCounter;
+    if (pityDisplay) pityDisplay.textContent = pityCounter;
 
     activeWishPulls = [...pulls].sort((a, b) => b.star - a.star);
     const hasFiveStar = activeWishPulls.some(c => c.star === 5);
 
-    wishOverlay.classList.remove("hidden");
-    revealStage.classList.add("hidden");
-    meteorStage.classList.remove("hidden");
+    if (wishOverlay) wishOverlay.classList.remove("hidden");
+    if (revealStage) revealStage.classList.add("hidden");
+    if (meteorStage) meteorStage.classList.remove("hidden");
 
-    meteorTrail.className = `wish-meteor-trail ${hasFiveStar ? "gold-meteor" : "purple-meteor"}`;
-    void meteorTrail.offsetWidth;
+    if (meteorTrail) {
+        meteorTrail.className = `wish-meteor-trail ${hasFiveStar ? "gold-meteor" : "purple-meteor"}`;
+        void meteorTrail.offsetWidth;
+    }
 
     playWishMeteorSound(hasFiveStar);
 
@@ -1524,28 +1824,32 @@ function doWish(count) {
    7. PARTIKEL SAKURA & SALJU + AMBIENT SOUND (WEB AUDIO)
    ============================================================================ */
 const canvas = document.getElementById("particle-canvas");
-const ctx = canvas.getContext("2d");
+const ctx = canvas ? canvas.getContext("2d") : null;
 let particles = [];
 
 function resizeCanvas() {
+    if (!canvas) return;
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 }
 window.addEventListener("resize", resizeCanvas);
 resizeCanvas();
 
-for (let i = 0; i < 48; i++) {
-    particles.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: Math.random() * 3 + 1.5,
-        dx: Math.random() * 1 - 0.5,
-        dy: Math.random() * 1.2 + 0.4,
-        isSakura: Math.random() > 0.5
-    });
+if (canvas) {
+    for (let i = 0; i < 48; i++) {
+        particles.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 3 + 1.5,
+            dx: Math.random() * 1 - 0.5,
+            dy: Math.random() * 1.2 + 0.4,
+            isSakura: Math.random() > 0.5
+        });
+    }
 }
 
 function animateParticles() {
+    if (!canvas || !ctx) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     particles.forEach(p => {
         ctx.beginPath();
@@ -1585,27 +1889,30 @@ function playGateSound() {
     } catch (e) {}
 }
 
-document.getElementById("bgm-toggle").addEventListener("click", function () {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    bgmPlaying = !bgmPlaying;
-    this.textContent = bgmPlaying ? "🔊" : "🔇";
+const bgmToggleBtn = document.getElementById("bgm-toggle");
+if (bgmToggleBtn) {
+    bgmToggleBtn.addEventListener("click", function () {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        bgmPlaying = !bgmPlaying;
+        this.textContent = bgmPlaying ? "🔊" : "🔇";
 
-    if (bgmPlaying) {
-        const notes = [293.66, 329.63, 349.23, 440.00, 466.16, 587.33];
-        bgmTimer = setInterval(() => {
-            if (!bgmPlaying) return;
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = "triangle";
-            osc.frequency.value = notes[Math.floor(Math.random() * notes.length)];
-            gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.8);
-            osc.connect(gain);
-            gain.connect(ctxAudio.destination);
-            osc.start();
-            osc.stop(audioCtx.currentTime + 1.8);
-        }, 1400);
-    } else {
-        clearInterval(bgmTimer);
-    }
-});
+        if (bgmPlaying) {
+            const notes = [293.66, 329.63, 349.23, 440.00, 466.16, 587.33];
+            bgmTimer = setInterval(() => {
+                if (!bgmPlaying) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = "triangle";
+                osc.frequency.value = notes[Math.floor(Math.random() * notes.length)];
+                gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.8);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 1.8);
+            }, 1400);
+        } else {
+            clearInterval(bgmTimer);
+        }
+    });
+}
