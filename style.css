@@ -1695,3 +1695,565 @@ h1, h2, h3, h4, .hoyoverse-tag, .event-tag, .subtitle-gold, .initial-letter, .tl
     border-radius: 50%;
     border: 2px solid rgba(255, 215, 110, 0.65);
 }
+/* ============================================================================
+   1. LOADING SCREEN 100% GENSHIN IMPACT ASLI (HOYOVERSE SPLASH + CELESTIA 3D)
+   ============================================================================ */
+#genshin-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    overflow: hidden;
+    background: #ffffff;
+    transition: opacity 0.9s ease, visibility 0.9s ease;
+}
+
+#genshin-loader.fade-out {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* Tahap 1: HoYoverse White Splash */
+#hoyo-splash-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+
+#hoyo-splash-screen.hide-splash {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.hoyo-brand-box {
+    text-align: center;
+    color: #1e2433;
+    animation: hoyoZoomIn 1.4s ease forwards;
+}
+
+@keyframes hoyoZoomIn {
+    0% { opacity: 0; transform: scale(0.94); }
+    40% { opacity: 1; transform: scale(1); }
+    100% { opacity: 1; transform: scale(1.02); }
+}
+
+.hoyo-sparkle {
+    display: block;
+    font-size: 2rem;
+    color: #c8a456;
+    margin-bottom: 6px;
+}
+
+.hoyo-brand-box h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 2rem;
+    letter-spacing: 6px;
+    margin: 0;
+    color: #1c2230;
+}
+
+.hoyo-brand-box p {
+    font-size: 0.78rem;
+    letter-spacing: 5px;
+    color: #7c8599;
+    margin-top: 8px;
+    font-weight: 600;
+}
+
+/* Tahap 2: Celestia Bridge Screen */
+#celestia-login-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: linear-gradient(180deg, #98c5f0 0%, #d4e8fb 55%, #f5efe0 100%);
+}
+
+#celestia-3d-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.celestia-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at center, transparent 45%, rgba(255, 255, 255, 0.35) 100%);
+}
+
+.login-top-bar {
+    position: absolute;
+    top: 20px;
+    left: 28px;
+    right: 28px;
+    z-index: 25;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #2b354b;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.login-server-pill {
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(8px);
+    padding: 6px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(181, 141, 61, 0.5);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+.ping-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 8px #22c55e;
+}
+
+.celestia-center-prompt {
+    position: absolute;
+    top: 44%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 25;
+    text-align: center;
+    width: 90%;
+}
+
+.genshin-title-crest {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.genshin-title-crest h1 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.8rem, 4vw, 3.1rem);
+    letter-spacing: 8px;
+    color: #ffffff;
+    text-shadow: 0 4px 24px rgba(45, 72, 120, 0.65), 0 0 8px rgba(212, 175, 55, 0.8);
+    margin: 0;
+}
+
+.crest-wing {
+    color: #ffffff;
+    font-size: 1.1rem;
+    text-shadow: 0 2px 12px rgba(45, 72, 120, 0.65);
+}
+
+.click-to-begin-btn {
+    background: rgba(28, 34, 48, 0.72);
+    backdrop-filter: blur(10px);
+    color: #f8f1dc;
+    border: 1.5px solid rgba(235, 205, 130, 0.85);
+    padding: 14px 36px;
+    border-radius: 999px;
+    font-family: 'Cinzel', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+    animation: pulseBeginBtn 2.2s ease-in-out infinite;
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.click-to-begin-btn:hover {
+    background: rgba(181, 141, 61, 0.9);
+    color: #141824;
+    transform: scale(1.05);
+}
+
+.click-to-begin-btn.hidden {
+    display: none;
+}
+
+@keyframes pulseBeginBtn {
+    0%, 100% { box-shadow: 0 0 18px rgba(235, 205, 130, 0.45); }
+    50% { box-shadow: 0 0 34px rgba(255, 232, 160, 0.95); }
+}
+
+/* Bar 7 Elemen Khas Loading Genshin di Bawah */
+.genshin-authentic-bar-wrap {
+    position: absolute;
+    bottom: 34px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 25;
+    width: min(560px, 92%);
+    text-align: center;
+}
+
+.genshin-7-elements {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 12px;
+    background: rgba(255, 255, 255, 0.68);
+    backdrop-filter: blur(8px);
+    padding: 10px 22px;
+    border-radius: 999px;
+    border: 1px solid rgba(181, 141, 61, 0.45);
+    box-shadow: 0 6px 20px rgba(30, 41, 59, 0.12);
+}
+
+.g-el-icon {
+    width: 28px;
+    height: 28px;
+    transition: transform 0.35s ease, filter 0.35s ease;
+}
+
+.g-el-icon svg {
+    width: 100%;
+    height: 100%;
+    fill: #b8becb;
+    transition: fill 0.35s ease;
+}
+
+.g-el-icon.lit {
+    transform: scale(1.18);
+}
+
+.g-el-icon[data-idx="0"].lit svg { fill: #ef4444; filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.6)); }
+.g-el-icon[data-idx="1"].lit svg { fill: #3b82f6; filter: drop-shadow(0 0 6px rgba(59, 130, 246, 0.6)); }
+.g-el-icon[data-idx="2"].lit svg { fill: #10b981; filter: drop-shadow(0 0 6px rgba(16, 185, 129, 0.6)); }
+.g-el-icon[data-idx="3"].lit svg { fill: #a855f7; filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.6)); }
+.g-el-icon[data-idx="4"].lit svg { fill: #84cc16; filter: drop-shadow(0 0 6px rgba(132, 204, 22, 0.6)); }
+.g-el-icon[data-idx="5"].lit svg { fill: #06b6d4; filter: drop-shadow(0 0 6px rgba(6, 182, 212, 0.6)); }
+.g-el-icon[data-idx="6"].lit svg { fill: #eab308; filter: drop-shadow(0 0 6px rgba(234, 179, 8, 0.6)); }
+
+.genshin-loading-caption {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #2b354b;
+    padding: 0 12px;
+}
+
+.genshin-bottom-tip {
+    margin-top: 6px;
+    font-size: 0.84rem;
+    color: #3f4b63;
+    font-style: italic;
+}
+
+.celestia-white-flash {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    background: #ffffff;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.75s ease;
+}
+
+.celestia-white-flash.active {
+    opacity: 1;
+}
+
+/* ============================================================================
+   2. MODEL 3D KARAKTER & VOICE LINE PANEL
+   ============================================================================ */
+.char-3d-stage-box {
+    text-align: center;
+    margin: 12px 0;
+}
+
+.char-3d-canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 245px;
+    margin: 10px 0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: radial-gradient(circle at center, rgba(116, 212, 255, 0.16), rgba(10, 15, 30, 0.92));
+    border: 1.5px solid rgba(212, 175, 55, 0.45);
+    box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.65);
+    cursor: grab;
+}
+
+.char-3d-canvas-wrap:active {
+    cursor: grabbing;
+}
+
+#character-3d-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.badge-3d-tag {
+    position: absolute;
+    bottom: 8px;
+    right: 10px;
+    background: rgba(15, 23, 42, 0.82);
+    color: #f3e5ab;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    pointer-events: none;
+}
+
+/* Panel Voice Line */
+.voiceline-box {
+    background: rgba(13, 20, 38, 0.78);
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: 12px;
+    padding: 11px;
+    margin-bottom: 12px;
+}
+
+.voiceline-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #f3e5ab;
+    margin-bottom: 8px;
+}
+
+.tts-pill {
+    background: rgba(100, 116, 139, 0.35);
+    color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 0.72rem;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.tts-pill.active {
+    background: rgba(34, 197, 94, 0.25);
+    color: #86efac;
+    border-color: rgba(74, 222, 128, 0.55);
+}
+
+.voiceline-controls {
+    display: flex;
+    gap: 6px;
+}
+
+.voiceline-controls select {
+    flex: 1;
+    background: rgba(15, 23, 42, 0.9);
+    color: #f8fafc;
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 0.78rem;
+}
+
+.voiceline-sub-text {
+    margin: 8px 0 0;
+    font-size: 0.77rem;
+    color: #cbd5e1;
+    font-style: italic;
+    line-height: 1.45;
+}
+
+/* ============================================================================
+   3. INPUT SUARA ALA CHATGPT (MIC DICTATION & LIVE VOICE CHAT MODAL)
+   ============================================================================ */
+.chat-header-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.voice-mode-launch-btn {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(168, 85, 247, 0.25));
+    border-color: rgba(116, 212, 255, 0.65);
+    color: #e0f2fe;
+}
+
+.mic-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(212, 175, 55, 0.5);
+    background: rgba(15, 23, 42, 0.85);
+    color: #f8fafc;
+    font-size: 1.15rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+}
+
+.mic-btn:hover {
+    border-color: #74d4ff;
+    transform: scale(1.06);
+}
+
+.mic-btn.recording {
+    background: #ef4444;
+    border-color: #fca5a5;
+    animation: micPulse 1.1s infinite;
+}
+
+@keyframes micPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+    50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+}
+
+/* Modal ChatGPT Voice Mode */
+#chatgpt-voice-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9800;
+    background: rgba(6, 10, 22, 0.92);
+    backdrop-filter: blur(16px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+#chatgpt-voice-modal.hidden {
+    display: none !important;
+}
+
+.voice-modal-card {
+    width: min(480px, 95%);
+    background: linear-gradient(180deg, rgba(20, 29, 52, 0.96), rgba(10, 15, 28, 0.98));
+    border: 1.5px solid rgba(212, 175, 55, 0.55);
+    border-radius: 24px;
+    padding: 26px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+}
+
+.voice-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.voice-live-badge {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #74d4ff;
+    letter-spacing: 1px;
+}
+
+.voice-close-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: #f8fafc;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.voice-orb-stage {
+    position: relative;
+    width: 180px;
+    height: 180px;
+    margin: 10px auto 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.voice-pulse-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid rgba(116, 212, 255, 0.45);
+    animation: voiceWave 2.4s ease-out infinite;
+}
+
+.voice-pulse-ring.ring-2 {
+    animation-delay: 1.2s;
+}
+
+.voice-orb-stage.speaking .voice-pulse-ring {
+    border-color: rgba(255, 209, 102, 0.75);
+    animation-duration: 1.1s;
+}
+
+@keyframes voiceWave {
+    0% { transform: scale(0.85); opacity: 0.85; }
+    100% { transform: scale(1.45); opacity: 0; }
+}
+
+.voice-avatar-core {
+    position: relative;
+    z-index: 5;
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    padding: 5px;
+    background: linear-gradient(135deg, #74d4ff, #ffd166);
+    box-shadow: 0 0 32px rgba(116, 212, 255, 0.55);
+}
+
+.voice-avatar-core img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #0f172a;
+}
+
+#voice-state-title {
+    font-family: 'Cinzel', serif;
+    color: #f3e5ab;
+    margin: 0 0 10px;
+}
+
+.voice-transcript-box {
+    min-height: 68px;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 12px 16px;
+    color: #e2e8f0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-bottom: 20px;
+}
+
+.voice-modal-controls {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.voice-ctrl-btn {
+    background: rgba(30, 41, 59, 0.9);
+    color: #f8fafc;
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    padding: 10px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.voice-ctrl-btn.active {
+    background: rgba(34, 197, 94, 0.25);
+    border-color: #4ade80;
+    color: #bbf7d0;
+}
