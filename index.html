@@ -3,56 +3,88 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Luqman — Teyvat Archive & AI Companion (Ayaka, Citlali & Furina)</title>
+    <title>Luqman — Teyvat Archive, 3D AI Companion & Voice</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Three.js untuk Model 3D Karakter & Jembatan Celestia -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body data-vision="cryo">
 
-    <!-- 1. LOADING SCREEN CELESTIA DENGAN SIMBOL TRIQUETRA BERPUTAR -->
+    <!-- =========================================================================
+         1. LOADING SCREEN 100% GENSHIN IMPACT ASLI (SPLASH + JEMBATAN CELESTIA)
+         ========================================================================= -->
     <div id="genshin-loader">
-        <div class="celestia-astrolabe" id="loader-astrolabe">
-            <div class="ring ring-outer"></div>
-            <div class="ring ring-mid"></div>
-            <div class="ring ring-inner"></div>
-            <svg class="triquetra-svg" viewBox="0 0 200 200" width="170" height="170">
-                <circle cx="100" cy="100" r="88" fill="none" stroke="#c8a456" stroke-width="1.5" stroke-dasharray="6 4"/>
-                <polygon points="100,18 171,141 29,141" fill="none" stroke="#b58d3d" stroke-width="2"/>
-                <polygon points="100,182 171,59 29,59" fill="none" stroke="#d4af37" stroke-width="1.5"/>
-                <circle cx="100" cy="100" r="32" fill="none" stroke="#b58d3d" stroke-width="2"/>
-                <path d="M100 58 L108 92 L142 100 L108 108 L100 142 L92 108 L58 100 L92 92 Z" fill="#d4af37" opacity="0.85"/>
-            </svg>
+        <!-- Tahap 1: HoYoverse Style Splash Screen -->
+        <div id="hoyo-splash-screen">
+            <div class="hoyo-brand-box">
+                <span class="hoyo-sparkle">✦</span>
+                <h2>LUQMAN • TEYVAT ARCHIVE</h2>
+                <p>TECH OTAKUS SAVE THE WORLD</p>
+            </div>
         </div>
 
-        <div class="loader-content">
-            <div class="hoyoverse-tag">TEYVAT CHRONICLE • ARCHITECT LUQMAN</div>
-            
-            <div class="genshin-elements-wrapper">
-                <div class="elements-track">
-                    <span class="el-symbol" data-el="pyro">🔥</span>
-                    <span class="el-symbol" data-el="hydro">💧</span>
-                    <span class="el-symbol" data-el="anemo">🌪️</span>
-                    <span class="el-symbol" data-el="electro">⚡</span>
-                    <span class="el-symbol" data-el="dendro">🌿</span>
-                    <span class="el-symbol" data-el="cryo">❄️</span>
-                    <span class="el-symbol" data-el="geo">🪨</span>
-                    <div class="elements-progress-bar" id="elements-fill"></div>
+        <!-- Tahap 2: Jembatan Celestia, Awan Bergerak & 7 Elemen Genshin -->
+        <div id="celestia-login-screen">
+            <canvas id="celestia-3d-canvas"></canvas>
+            <div class="celestia-vignette"></div>
+
+            <!-- Bar Atas Pengaturan Server & UID seperti Login Genshin -->
+            <div class="login-top-bar">
+                <span class="login-version">Ver. 5.8 • Teyvat Chronicle</span>
+                <div class="login-server-pill">
+                    <span class="ping-dot"></span> Server: Asia (Luqman-01)
                 </div>
             </div>
 
-            <div class="teyvat-tip-box">
-                <span class="tip-badge">✦ TRIVIA TRAVELER LUQMAN ✦</span>
-                <h4 id="tip-title">Arsitek Dunia Digital</h4>
-                <p id="loading-text">Memuat arsip Irminsul milik Luqman...</p>
+            <!-- Tengah: Prompt "Click to Begin" -->
+            <div class="celestia-center-prompt">
+                <div class="genshin-title-crest">
+                    <span class="crest-wing left">━━ ✦</span>
+                    <h1>GENSHIN ARCHIVE</h1>
+                    <span class="crest-wing right">✦ ━━</span>
+                </div>
+                <button id="enter-gate-btn" class="click-to-begin-btn hidden">
+                    <span class="door-icon">⛩️</span> Klik untuk Memasuki Gerbang Celestia
+                </button>
             </div>
 
-            <button id="enter-gate-btn" class="hidden">
-                <span>✦ SENTUH GERBANG UNTUK MASUK ✦</span>
-            </button>
+            <!-- Bawah: Bar 7 Simbol Elemen Khas Loading Screen Genshin -->
+            <div class="genshin-authentic-bar-wrap">
+                <div class="genshin-7-elements" id="genshin-7-elements">
+                    <!-- 7 SVG Elemen Asli Genshin Impact -->
+                    <div class="g-el-icon" data-idx="0" title="Pyro">
+                        <svg viewBox="0 0 64 64"><path d="M32 6C24 18 14 26 14 39c0 10 8 19 18 19s18-9 18-19c0-9-6-17-12-24-1 5-4 8-7 8 1-6 1-12 1-17z"/></svg>
+                    </div>
+                    <div class="g-el-icon" data-idx="1" title="Hydro">
+                        <svg viewBox="0 0 64 64"><path d="M32 8C22 22 15 32 15 41c0 9.5 7.6 17 17 17s17-7.5 17-17c0-9-7-19-17-33zm0 41c-5 0-9-4-9-9 0-3 2-7 9-16 7 9 9 13 9 16 0 5-4 9-9 9z"/></svg>
+                    </div>
+                    <div class="g-el-icon" data-idx="2" title="Anemo">
+                        <svg viewBox="0 0 64 64"><path d="M32 10c-12 0-22 10-22 22 0 9 6 17 14 20-3-4-4-9-2-14 2-6 8-9 14-8 5 1 9 5 9 10 0 4-3 7-7 7-3 0-5-2-5-4 0-2 2-3 3-3-3-2-7 0-8 3-1 4 2 9 7 10 8 2 16-4 18-12 2-12-6-26-16-31z"/></svg>
+                    </div>
+                    <div class="g-el-icon" data-idx="3" title="Electro">
+                        <svg viewBox="0 0 64 64"><path d="M32 8L14 22l6 24 12 10 12-10 6-24L32 8zm0 11l10 8-4 14-6 5-6-5-4-14 10-8z"/></svg>
+                    </div>
+                    <div class="g-el-icon" data-idx="4" title="Dendro">
+                        <svg viewBox="0 0 64 64"><path d="M32 8C20 18 14 28 18 40c3 9 10 14 14 16 4-2 11-7 14-16 4-12-2-22-14-32zm0 14c5 6 8 12 6 19-1 4-4 7-6 8-2-1-5-4-6-8-2-7 1-13 6-19z"/></svg>
+                    </div>
+                    <div class="g-el-icon" data-idx="5" title="Cryo">
+                        <svg viewBox="0 0 64 64"><path d="M32 6l4 14 14-4-8 12 14 4-14 4 8 12-14-4-4 14-4-14-14 4 8-12-14-4 14-4-8-12 14 4z"/></svg>
+                    </div>
+                    <div class="g-el-icon" data-idx="6" title="Geo">
+                        <svg viewBox="0 0 64 64"><path d="M32 6L12 32l20 26 20-26L32 6zm0 12l11 14-11 14-11-14 11-14z"/></svg>
+                    </div>
+                </div>
+                <div class="genshin-loading-caption">
+                    <span id="loading-status-label">Memverifikasi integritas data Irminsul...</span>
+                    <span id="loading-percent-text">0%</span>
+                </div>
+                <p id="loading-lore-tip" class="genshin-bottom-tip">Teyvat memiliki hukumnya sendiri...</p>
+            </div>
         </div>
 
-        <div class="gate-left"></div>
-        <div class="gate-right"></div>
+        <!-- Pintu Putih Cahaya Celestia saat Masuk -->
+        <div class="celestia-white-flash" id="celestia-white-flash"></div>
     </div>
 
     <!-- 2. ANIMASI TRANSISI PINDAH HALAMAN -->
@@ -68,7 +100,6 @@
 
     <!-- 3. OVERLAY SINEMATIK WISH GENSHIN IMPACT ASLI -->
     <div id="wish-cinematic-overlay" class="hidden">
-        <!-- Tahap A: Animasi Bintang Jatuh (Meteor) -->
         <div id="wish-meteor-stage">
             <div class="wish-sky-stars"></div>
             <div class="wish-meteor-trail" id="wish-meteor-trail">
@@ -77,7 +108,6 @@
             <button type="button" id="skip-wish-btn" class="wish-skip-btn">Lewati ⏭</button>
         </div>
 
-        <!-- Tahap B: Layar Pengungkapan Karakter (Splash Reveal) -->
         <div id="wish-reveal-stage" class="hidden">
             <div class="reveal-bg-glow" id="reveal-bg-glow"></div>
             <div class="reveal-content" id="reveal-card-click">
@@ -94,6 +124,34 @@
                 </div>
             </div>
             <button type="button" id="skip-reveal-btn" class="wish-skip-btn">Lihat Ringkasan ⏭</button>
+        </div>
+    </div>
+
+    <!-- 4. MODAL CHATGPT VOICE MODE (PERCAKAPAN SUARA REAL-TIME) -->
+    <div id="chatgpt-voice-modal" class="hidden">
+        <div class="voice-modal-card">
+            <div class="voice-modal-header">
+                <span class="voice-live-badge" id="voice-mode-char-badge">❄️ KAMISATO AYAKA • LIVE VOICE</span>
+                <button type="button" id="close-voice-modal" class="voice-close-btn">✕ Tutup</button>
+            </div>
+
+            <div class="voice-orb-stage">
+                <div class="voice-pulse-ring ring-1" id="voice-ring-1"></div>
+                <div class="voice-pulse-ring ring-2" id="voice-ring-2"></div>
+                <div class="voice-avatar-core" id="voice-orb-core">
+                    <img id="voice-modal-avatar" src="https://enka.network/ui/UI_AvatarIcon_Ayaka.png" alt="AI Voice">
+                </div>
+            </div>
+
+            <h3 id="voice-state-title">Mendengarkan suaramu...</h3>
+            <p id="voice-live-transcript" class="voice-transcript-box">
+                Bicaralah sekarang... Sistem akan otomatis mengirim pertanyaanmu ke AI saat kamu selesai berbicara.
+            </p>
+
+            <div class="voice-modal-controls">
+                <button type="button" id="voice-mic-toggle-btn" class="voice-ctrl-btn active">🎙️ Mic Aktif</button>
+                <button type="button" id="voice-interrupt-btn" class="voice-ctrl-btn">⏹ Hentikan Suara AI</button>
+            </div>
         </div>
     </div>
 
@@ -119,7 +177,7 @@
             <button class="page-switch-btn active" data-target="page-luqman" data-label="PROFIL & TRIVIA LUQMAN">
                 <span class="tab-diamond">👑</span> Profil Luqman
             </button>
-            <button class="page-switch-btn" data-target="page-projects" data-label="PROYEK: TEYVAT AI & KRONOLOGI">
+            <button class="page-switch-btn" data-target="page-projects" data-label="PROYEK: 3D AI, VOICE & WISH">
                 <span class="tab-diamond">❖</span> Proyek Teyvat
             </button>
         </nav>
@@ -188,7 +246,7 @@
                         <span class="subtitle-gold">TRAVELER & DIGITAL ARCHITECT</span>
                         <h2 class="hero-name">Luqman</h2>
                         <p class="hero-desc">
-                            Selamat datang di arsip pribadi <strong>Luqman</strong>. Sebagai pengelana di dunia Teyvat sekaligus pengembang web kreatif, seluruh sistem di dalam situs ini dibangun untuk memadukan estetika megah <em>Genshin Impact</em> dengan kecerdasan buatan modern.
+                            Selamat datang di arsip pribadi <strong>Luqman</strong>. Sebagai pengelana di dunia Teyvat sekaligus pengembang web kreatif, seluruh sistem di dalam situs ini dibangun dengan model 3D WebGL, voice line interaktif, serta input suara real-time ala ChatGPT.
                         </p>
 
                         <div class="hero-stats-row">
@@ -201,13 +259,13 @@
                                 <strong>Inazuma & Fontaine</strong>
                             </div>
                             <div class="h-stat">
-                                <span>AI Companion</span>
+                                <span>3D AI Companion</span>
                                 <strong>Ayaka, Citlali & Furina</strong>
                             </div>
                         </div>
 
-                        <button class="cta-enter-project page-switch-btn" data-target="page-projects" data-label="PROYEK: TEYVAT AI & KRONOLOGI">
-                            <span>✦ BUKA PROYEK: AI COMPANION, WISH & KRONOLOGI TEYVAT ✦</span>
+                        <button class="cta-enter-project page-switch-btn" data-target="page-projects" data-label="PROYEK: 3D AI, VOICE & WISH">
+                            <span>✦ BUKA PROYEK: MODEL 3D AI, VOICE LINE & WISH GENSHIN ✦</span>
                         </button>
                     </div>
 
@@ -220,7 +278,7 @@
                             <span id="trivia-category" class="trivia-tag">ARSIP #01 • KREATOR</span>
                             <h4 id="trivia-heading">Visi di Balik Kamisato Estate</h4>
                             <p id="trivia-body">
-                                Luqman merancang sistem ini agar setiap pengunjung merasakan atmosfer autentik Genshin Impact—mulai dari gerbang Celestia hingga kecerdasan buatan interaktif berbasis Groq.
+                                Luqman merancang sistem ini agar setiap pengunjung merasakan atmosfer autentik Genshin Impact—mulai dari jembatan Celestia 3D hingga AI bersuara interaktif.
                             </p>
                         </div>
                         <div class="trivia-dots" id="trivia-dots"></div>
@@ -231,20 +289,20 @@
     </main>
 
     <!-- =========================================================================
-         HALAMAN 2: PROYEK TEYVAT (AI AYAKA, CITLALI & FURINA, TIMELINE, WISH ASLI)
+         HALAMAN 2: PROYEK TEYVAT (3D AI + VOICE LINE, TIMELINE, WISH SINEMATIK)
          ========================================================================= -->
     <main id="page-projects" class="main-page">
         <div class="container">
             
             <div class="project-subnav">
-                <button class="sub-tab-btn active" data-subtab="proj-ayaka-ai">❄️ AI Companion (Ayaka, Citlali & Furina)</button>
+                <button class="sub-tab-btn active" data-subtab="proj-ayaka-ai">❄️ 3D AI & Voice Line (Ayaka, Citlali, Furina)</button>
                 <button class="sub-tab-btn" data-subtab="proj-timeline">⏳ Kronologi Teyvat (Awal–Sekarang)</button>
                 <button class="sub-tab-btn" data-subtab="proj-wish-sim">🌠 Permohonan (Wish Sinematik)</button>
                 <button class="sub-tab-btn" data-subtab="proj-handbook">📖 Buku Panduan & Misi</button>
                 <button class="sub-tab-btn back-home page-switch-btn" data-target="page-luqman" data-label="PROFIL & TRIVIA LUQMAN">← Profil Luqman</button>
             </div>
 
-            <!-- SUB-TAB 1: AI COMPANION (AYAKA, CITLALI & FURINA) -->
+            <!-- SUB-TAB 1: 3D AI COMPANION + VOICE LINE + INPUT SUARA -->
             <section id="proj-ayaka-ai" class="sub-section active">
                 <div class="ai-layout">
                     <aside class="genshin-frame character-card" id="character-aside">
@@ -253,7 +311,7 @@
                         <div class="corner-ornament bl"></div>
                         <div class="corner-ornament br"></div>
 
-                        <!-- Pemilih 3 Karakter AI: Ayaka, Citlali & Furina -->
+                        <!-- Pemilih 3 Karakter AI -->
                         <div class="persona-switcher three-cols">
                             <button type="button" class="persona-btn active" data-persona="ayaka">
                                 ❄️ Ayaka
@@ -266,18 +324,33 @@
                             </button>
                         </div>
 
-                        <div class="char-banner">
+                        <!-- PANGGUNG MODEL 3D INTERAKTIF KARAKTER -->
+                        <div class="char-3d-stage-box">
                             <div class="vision-badge" id="char-vision-badge">❄️ CRYO • YASHIRO COMMISSION</div>
-                            <div class="char-avatar" id="char-avatar-ring">
-                                <img 
-                                    id="active-char-avatar"
-                                    src="https://enka.network/ui/UI_AvatarIcon_Ayaka.png" 
-                                    alt="Karakter AI"
-                                >
+                            <div class="char-3d-canvas-wrap" title="Geser kursor untuk memutar Model 3D!">
+                                <canvas id="character-3d-canvas"></canvas>
+                                <span class="badge-3d-tag">3D MODEL • INTERAKTIF</span>
                             </div>
                             <h2 id="char-name">Kamisato Ayaka</h2>
                             <p class="char-title" id="char-subtitle">"Shirasagi Himegimi" • Lv. 90</p>
                             <div class="friendship-level" id="char-bond-badge">Friendship Lv. 10 ♥</div>
+                        </div>
+
+                        <!-- PANEL VOICE LINE GENSHIN IMPACT -->
+                        <div class="voiceline-box">
+                            <div class="voiceline-header">
+                                <span>🔊 Voice-Over Karakter</span>
+                                <button type="button" id="tts-auto-toggle" class="tts-pill active" title="Otomatis bacakan balasan chat AI">
+                                    Auto-Suara: ON
+                                </button>
+                            </div>
+                            <div class="voiceline-controls">
+                                <select id="voiceline-select"></select>
+                                <button type="button" id="play-voiceline-btn" class="genshin-btn gold-fill">▶ Putar</button>
+                            </div>
+                            <p id="voiceline-subtitle" class="voiceline-sub-text">
+                                "Klik Putar untuk mendengarkan suara khas karakter..."
+                            </p>
                         </div>
 
                         <div class="affection-meter">
@@ -325,7 +398,7 @@
                         </div>
                     </aside>
 
-                    <!-- Area Chat Kanan -->
+                    <!-- Area Chat Kanan + Input Suara ala ChatGPT -->
                     <div class="genshin-frame chat-panel">
                         <div class="chat-header">
                             <div class="chat-header-user">
@@ -340,13 +413,21 @@
                                     <p id="typing-status" class="typing-subtitle">Sedang menatapmu dari balik kipas...</p>
                                 </div>
                             </div>
-                            <button id="clear-chat" class="genshin-btn">Reset Ingatan</button>
+                            <div class="chat-header-actions">
+                                <button type="button" id="open-voice-mode-btn" class="genshin-btn voice-mode-launch-btn" title="Obrolan Suara Real-Time ala ChatGPT">
+                                    🎧 Voice Chat
+                                </button>
+                                <button id="clear-chat" class="genshin-btn">Reset Ingatan</button>
+                            </div>
                         </div>
 
                         <div class="chat-messages" id="chat-messages"></div>
 
                         <form id="chat-form" class="chat-input-area">
-                            <textarea id="user-input" rows="2" placeholder="Katakan sesuatu pada Ayaka... (Enter untuk kirim, Shift+Enter baris baru)" required></textarea>
+                            <button type="button" id="mic-dictate-btn" class="mic-btn" title="Input Suara (Dikte ke Teks)">
+                                🎙️
+                            </button>
+                            <textarea id="user-input" rows="2" placeholder="Ketik atau tekan 🎙️ untuk bicara dengan Ayaka..." required></textarea>
                             <button type="submit" id="send-btn">Kirim ✦</button>
                         </form>
                     </div>
