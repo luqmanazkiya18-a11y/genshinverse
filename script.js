@@ -1,7 +1,8 @@
 /* ============================================================================
    LUQMAN'S TEYVAT CHRONICLE — FULL INTEGRATED SCRIPT.JS
-   Fitur: Celestia Gate 3D Detail, 3D AI Models (Anti-CORS), Voice Line,
-          ChatGPT Voice Mode, Triple Persona Groq AI & Genshin Wish Simulator
+   Fitur: Celestia Gate 3D Detail, Model 3D Asli Genshin (GLB Toon Shader +
+          Official Splash Art 3D), Voice Line, ChatGPT Voice Mode,
+          Triple Persona Groq AI & Genshin Wish Simulator
    Arsitek & Pengembang: Luqman
    ============================================================================ */
 
@@ -26,6 +27,34 @@ function applyAvatarWithFallback(imgEl, iconsObj) {
         }
     };
 }
+
+// Aset Model 3D .glb Asli Genshin (opsional di folder models/) & Official Splash Art 3D
+const CHARACTER_3D_ASSETS = {
+    ayaka: {
+        glbPath: "models/ayaka.glb",
+        splashUrls: [
+            "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Ayaka.png",
+            "https://enka.network/ui/UI_Gacha_AvatarImg_Ayaka.png",
+            "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Ayaka.png"
+        ]
+    },
+    citlali: {
+        glbPath: "models/citlali.glb",
+        splashUrls: [
+            "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Citlali.png",
+            "https://enka.network/ui/UI_Gacha_AvatarImg_Citlali.png",
+            "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Citlali.png"
+        ]
+    },
+    furina: {
+        glbPath: "models/furina.glb",
+        splashUrls: [
+            "https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Furina.png",
+            "https://enka.network/ui/UI_Gacha_AvatarImg_Furina.png",
+            "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Furina.png"
+        ]
+    }
+};
 
 // Profil, Voice Line & Konfigurasi Suara Tiap Karakter AI
 const PERSONA_PROFILES = {
@@ -155,7 +184,7 @@ const LUQMAN_TRIVIA_LIST = [
     {
         tag: "ARSIP #01 • ARSITEK TEYVAT",
         title: "Pencipta Ruang Digital Teyvat",
-        body: "Luqman merancang antarmuka ini lengkap dengan jembatan & gerbang Celestia 3D, model 3D karakter, voice line, dan percakapan suara real-time."
+        body: "Luqman merancang antarmuka ini lengkap dengan jembatan & gerbang Celestia 3D, model 3D karakter asli Genshin, voice line, dan percakapan suara real-time."
     },
     {
         tag: "ARSIP #02 • RESONANSI ELEMEN",
@@ -214,7 +243,6 @@ function initCelestia3DLoader() {
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-    // Pencahayaan Celestia
     const ambient = new THREE.AmbientLight(0xffffff, 0.9);
     scene.add(ambient);
 
@@ -226,7 +254,6 @@ function initCelestia3DLoader() {
     backGlowLight.position.set(0, 7, -56);
     scene.add(backGlowLight);
 
-    // Material Marmer Putih, Emas Celestia & Cahaya Portal
     const marbleMat = new THREE.MeshStandardMaterial({
         color: 0xf7f4ec,
         roughness: 0.3,
@@ -252,7 +279,6 @@ function initCelestia3DLoader() {
 
     const bridgeGroup = new THREE.Group();
 
-    // Lantai Jembatan Marmer + Trotoar Emas
     const mainDeck = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.7, 92), marbleMat);
     mainDeck.position.set(0, 0, -24);
     bridgeGroup.add(mainDeck);
@@ -271,7 +297,6 @@ function initCelestia3DLoader() {
     centerRunner.position.set(0, 0, -24);
     bridgeGroup.add(centerRunner);
 
-    // Pilar-pilar Klasik di Sepanjang Jembatan
     for (let z = 10; z >= -46; z -= 9) {
         [-3.6, 3.6].forEach(x => {
             const base = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.5, 1.1), trimStoneMat);
@@ -301,18 +326,14 @@ function initCelestia3DLoader() {
         bridgeGroup.add(step);
     }
 
-    // =========================================================================
-    // KONSTRUKSI DETAIL GERBANG CELESTIA AGUNG
-    // =========================================================================
+    // Gerbang Celestia Agung Detail
     const celestiaGate = new THREE.Group();
     celestiaGate.position.set(0, 2.1, -52);
 
-    // Portal Cahaya Putih Keemasan di Balik Pintu
     const portalBackdrop = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 11.5), portalLightMat);
     portalBackdrop.position.set(0, 5.6, -0.35);
     celestiaGate.add(portalBackdrop);
 
-    // Dua Pilar Utama Gerbang (Kiri & Kanan) dengan Mahkota Emas
     [-4.1, 4.1].forEach(x => {
         const mainPillar = new THREE.Mesh(new THREE.BoxGeometry(1.35, 12.2, 1.45), marbleMat);
         mainPillar.position.set(x, 6.1, 0);
@@ -323,7 +344,6 @@ function initCelestia3DLoader() {
         const pillarSpire = new THREE.Mesh(new THREE.ConeGeometry(0.65, 2.2, 4), goldMat);
         pillarSpire.position.set(x, 13.6, 0);
 
-        // Ornamen Berlian Emas pada Badan Pilar
         for (let y = 2.5; y <= 10.5; y += 2.6) {
             const diamond = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), goldMat);
             diamond.position.set(x, y, 0.8);
@@ -333,7 +353,6 @@ function initCelestia3DLoader() {
         celestiaGate.add(mainPillar, pillarTrim, pillarSpire);
     });
 
-    // Lengkungan Atas Gerbang Bertingkat (Outer Arch, Inner Arch & Crest)
     const outerArch = new THREE.Mesh(new THREE.TorusGeometry(4.35, 0.48, 16, 48, Math.PI), marbleMat);
     outerArch.position.set(0, 11.6, 0);
 
@@ -345,7 +364,7 @@ function initCelestia3DLoader() {
 
     celestiaGate.add(outerArch, goldArchRim, innerArch);
 
-    // Lambang Bintang Celestia (Primogem 8-Point Star) di Puncak Gerbang
+    // Lambang Bintang Celestia di Puncak Gerbang
     const crestGroup = new THREE.Group();
     crestGroup.position.set(0, 16.5, 0.25);
 
@@ -359,7 +378,6 @@ function initCelestia3DLoader() {
     crestGroup.add(starV, starH, haloRing);
     celestiaGate.add(crestGroup);
 
-    // Fungsi Membuat Daun Pintu Berukir Detail (Engsel di Sisi Luar agar Berayun Alami)
     function createDetailedDoorLeaf(side) {
         const pivot = new THREE.Group();
         pivot.position.set(side * 3.4, 5.8, 0.1);
@@ -372,7 +390,6 @@ function initCelestia3DLoader() {
         slab.position.set(offsetX, 0, 0);
         pivot.add(slab);
 
-        // Bingkai Emas Keliling Daun Pintu
         const frameOuter = new THREE.Mesh(new THREE.BoxGeometry(leafWidth - 0.25, leafHeight - 0.3, 0.42), goldMat);
         frameOuter.position.set(offsetX, 0, 0);
         pivot.add(frameOuter);
@@ -381,7 +398,6 @@ function initCelestia3DLoader() {
         innerPanel.position.set(offsetX, 0, 0);
         pivot.add(innerPanel);
 
-        // Ukiran Panel Geometris & Medali Emas di Tengah Pintu
         [-3.2, 0, 3.2].forEach(py => {
             const boxRelief = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.3, 0.52), goldMat);
             boxRelief.position.set(offsetX, py, 0);
@@ -392,7 +408,6 @@ function initCelestia3DLoader() {
             pivot.add(boxCenter);
         });
 
-        // Cincin Pegangan Pintu Emas di Sisi Tengah
         const handleRing = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.06, 10, 24), goldMat);
         handleRing.position.set(offsetX - side * 1.15, -0.3, 0.32);
         pivot.add(handleRing);
@@ -407,7 +422,6 @@ function initCelestia3DLoader() {
     bridgeGroup.add(celestiaGate);
     scene.add(bridgeGroup);
 
-    // Lautan Awan & Partikel Cahaya Surgawi
     const cloudGeo = new THREE.BufferGeometry();
     const cloudCount = 420;
     const cloudPos = new Float32Array(cloudCount * 3);
@@ -469,7 +483,7 @@ function initCelestia3DLoader() {
 }
 
 /* ============================================================================
-   2. MODEL 3D KARAKTER STYLIZED UTUH (ANTI-CORS & AUTO-RESIZE SAAT TAB DIBUKA)
+   2. MODEL 3D KARAKTER ASLI GENSHIN IMPACT (GLTF/GLB TOON SHADER + SPLASH 3D)
    ============================================================================ */
 class Character3DStage {
     constructor(canvasId) {
@@ -477,65 +491,60 @@ class Character3DStage {
         if (!this.canvas || typeof THREE === "undefined") return;
 
         this.scene = new THREE.Scene();
-        this.camera = new THREE.PerspectiveCamera(42, 300 / 245, 0.1, 100);
-        this.camera.position.set(0, 0.45, 4.4);
-        this.camera.lookAt(0, 0.1, 0);
+        this.camera = new THREE.PerspectiveCamera(40, 300 / 245, 0.1, 100);
+        this.camera.position.set(0, 0.35, 4.3);
+        this.camera.lookAt(0, 0.15, 0);
 
         this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true });
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        this.renderer.outputEncoding = THREE.sRGBEncoding;
 
-        // Pencahayaan 3-Titik agar Model 3D Terlihat Jelas & Berdimensi
-        const ambient = new THREE.AmbientLight(0xffffff, 0.95);
-        this.scene.add(ambient);
+        const hemiLight = new THREE.HemisphereLight(0xffffff, 0x3b4d7a, 1.15);
+        this.scene.add(hemiLight);
 
-        const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
-        keyLight.position.set(3, 5, 5);
-        this.scene.add(keyLight);
+        const dirLight = new THREE.DirectionalLight(0xfff8e7, 1.1);
+        dirLight.position.set(2.5, 4.5, 4.0);
+        this.scene.add(dirLight);
 
-        this.rimLight = new THREE.PointLight(0x74d4ff, 2.2, 15);
-        this.rimLight.position.set(-2.5, 2.5, -2);
+        this.rimLight = new THREE.PointLight(0x74d4ff, 2.0, 14);
+        this.rimLight.position.set(-2.2, 2.0, -1.8);
         this.scene.add(this.rimLight);
 
         this.rootGroup = new THREE.Group();
         this.scene.add(this.rootGroup);
 
-        // Pedestal Emas Genshin
         const pedestal = new THREE.Mesh(
-            new THREE.CylinderGeometry(1.12, 1.32, 0.14, 36),
-            new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.85, roughness: 0.25 })
+            new THREE.CylinderGeometry(1.12, 1.32, 0.12, 40),
+            new THREE.MeshStandardMaterial({ color: 0xd9b24c, metalness: 0.85, roughness: 0.22 })
         );
         pedestal.position.y = -1.28;
         this.rootGroup.add(pedestal);
 
-        // Cincin Orbit Elemen 3D
         this.outerRing = new THREE.Mesh(
-            new THREE.TorusGeometry(1.36, 0.025, 12, 64),
+            new THREE.TorusGeometry(1.34, 0.022, 12, 64),
             new THREE.MeshBasicMaterial({ color: 0x74d4ff })
         );
         this.outerRing.rotation.x = Math.PI / 2.35;
         this.outerRing.position.y = -0.35;
         this.rootGroup.add(this.outerRing);
 
-        // Grup Model 3D Karakter (Dibangun dengan Geometri 3D Penuh)
-        this.avatarGroup = new THREE.Group();
-        this.rootGroup.add(this.avatarGroup);
+        this.modelContainer = new THREE.Group();
+        this.rootGroup.add(this.modelContainer);
 
-        // Vision Kristal Mengambang di Samping Karakter
         this.crystal = new THREE.Mesh(
-            new THREE.OctahedronGeometry(0.22, 0),
+            new THREE.OctahedronGeometry(0.2, 0),
             new THREE.MeshStandardMaterial({
                 color: 0x74d4ff,
                 emissive: 0x38bdf8,
-                emissiveIntensity: 0.7,
-                roughness: 0.15
+                emissiveIntensity: 0.75,
+                roughness: 0.12
             })
         );
-        this.crystal.position.set(1.05, 0.65, 0.25);
+        this.crystal.position.set(1.06, 0.68, 0.25);
         this.rootGroup.add(this.crystal);
 
-        // Partikel 3D Mengelilingi Karakter
         const pGeo = new THREE.BufferGeometry();
-        const pCount = 65;
+        const pCount = 70;
         const pArr = new Float32Array(pCount * 3);
         for (let i = 0; i < pCount * 3; i += 3) {
             pArr[i] = (Math.random() - 0.5) * 3.0;
@@ -543,11 +552,10 @@ class Character3DStage {
             pArr[i + 2] = (Math.random() - 0.5) * 2.0;
         }
         pGeo.setAttribute("position", new THREE.BufferAttribute(pArr, 3));
-        this.particlesMat = new THREE.PointsMaterial({ color: 0x74d4ff, size: 0.07 });
+        this.particlesMat = new THREE.PointsMaterial({ color: 0x74d4ff, size: 0.065 });
         this.particles = new THREE.Points(pGeo, this.particlesMat);
         this.rootGroup.add(this.particles);
 
-        // Drag Mouse / Touch untuk Memutar Model 3D
         this.isDragging = false;
         this.prevX = 0;
         this.targetRotY = 0;
@@ -563,18 +571,17 @@ class Character3DStage {
             if (!this.isDragging) return;
             const delta = e.clientX - this.prevX;
             this.prevX = e.clientX;
-            this.targetRotY += delta * 0.015;
+            this.targetRotY += delta * 0.016;
         });
 
-        // Auto-Resize setiap kali container 3D muncul dari tab tersembunyi
         if (typeof ResizeObserver !== "undefined" && this.canvas.parentElement) {
             const ro = new ResizeObserver(() => this.syncSize());
             ro.observe(this.canvas.parentElement);
         }
         window.addEventListener("resize", () => this.syncSize());
 
+        this.mixer = null;
         this.clock = new THREE.Clock();
-        this.buildCharacterMesh("ayaka");
         this.syncSize();
         this.animate();
     }
@@ -589,141 +596,138 @@ class Character3DStage {
         this.renderer.setSize(w, h, false);
     }
 
-    buildCharacterMesh(personaKey) {
-        while (this.avatarGroup.children.length > 0) {
-            this.avatarGroup.remove(this.avatarGroup.children[0]);
+    clearModelContainer() {
+        this.mixer = null;
+        while (this.modelContainer.children.length > 0) {
+            this.modelContainer.remove(this.modelContainer.children[0]);
         }
+    }
 
-        const skinMat = new THREE.MeshStandardMaterial({ color: 0xffe6d5, roughness: 0.55 });
-        const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.8, roughness: 0.25 });
-
-        const palette = {
-            ayaka: { hair: 0xb8d4f0, dress: 0x1e3a5f, accent: 0xf472b6, eye: 0x60a5fa },
-            citlali: { hair: 0xf5b0d6, dress: 0x3b1d5e, accent: 0x38bdf8, eye: 0xc084fc },
-            furina: { hair: 0xf1f5f9, dress: 0x1d4ed8, accent: 0x7dd3fc, eye: 0x2563eb }
-        }[personaKey] || { hair: 0xb8d4f0, dress: 0x1e3a5f, accent: 0xf472b6, eye: 0x60a5fa };
-
-        const hairMat = new THREE.MeshStandardMaterial({ color: palette.hair, roughness: 0.4 });
-        const dressMat = new THREE.MeshStandardMaterial({ color: palette.dress, roughness: 0.45 });
-        const accentMat = new THREE.MeshStandardMaterial({ color: palette.accent, roughness: 0.35 });
-        const eyeMat = new THREE.MeshBasicMaterial({ color: palette.eye });
-
-        // 1. Kepala & Rambut 3D
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 24), skinMat);
-        head.position.y = 0.62;
-        this.avatarGroup.add(head);
-
-        const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.45, 24, 24), hairMat);
-        hairBack.position.set(0, 0.65, -0.06);
-        this.avatarGroup.add(hairBack);
-
-        // Mata Anime 3D
-        [-0.14, 0.14].forEach(ex => {
-            const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 12), eyeMat);
-            eye.position.set(ex, 0.61, 0.38);
-            this.avatarGroup.add(eye);
+    applyGenshinToonShader(object3D) {
+        object3D.traverse((child) => {
+            if (child.isMesh && child.material) {
+                const oldMat = child.material;
+                child.material = new THREE.MeshToonMaterial({
+                    map: oldMat.map || null,
+                    color: oldMat.color || new THREE.Color(0xffffff),
+                    transparent: oldMat.transparent || false,
+                    alphaTest: 0.45,
+                    side: THREE.DoubleSide
+                });
+            }
         });
+    }
 
-        // Poni & Rambut Samping
-        [-0.38, 0.38].forEach(sx => {
-            const sideLock = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.85, 12), hairMat);
-            sideLock.position.set(sx, 0.25, 0.12);
-            this.avatarGroup.add(sideLock);
-        });
+    loadOfficialSplash3D(urls, themeColor) {
+        const tryUrl = (idx) => {
+            if (idx >= urls.length) return;
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            img.onload = () => {
+                this.clearModelContainer();
 
-        // 2. Torso & Gaun Elemen 3D
-        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 0.55, 20), dressMat);
-        torso.position.y = 0.02;
-        this.avatarGroup.add(torso);
+                const tex = new THREE.Texture(img);
+                tex.encoding = THREE.sRGBEncoding;
+                tex.needsUpdate = true;
 
-        const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.68, 0.95, 28), dressMat);
-        skirt.position.y = -0.62;
-        this.avatarGroup.add(skirt);
+                const aspect = img.width / img.height;
+                const height = 2.45;
+                const width = Math.min(2.75, height * aspect);
 
-        const skirtTrim = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.035, 10, 32), accentMat);
-        skirtTrim.rotation.x = Math.PI / 2;
-        skirtTrim.position.y = -1.06;
-        this.avatarGroup.add(skirtTrim);
+                const auraMat = new THREE.MeshBasicMaterial({
+                    map: tex,
+                    color: themeColor,
+                    transparent: true,
+                    opacity: 0.35,
+                    depthWrite: false
+                });
+                const auraMesh = new THREE.Mesh(new THREE.PlaneGeometry(width * 1.04, height * 1.04), auraMat);
+                auraMesh.position.set(0, 0.02, -0.08);
 
-        // Pita / Ornamen Dada
-        const bow = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), accentMat);
-        bow.position.set(0, 0.16, 0.26);
-        this.avatarGroup.add(bow);
+                const charMat = new THREE.MeshBasicMaterial({
+                    map: tex,
+                    transparent: true,
+                    alphaTest: 0.05,
+                    side: THREE.DoubleSide
+                });
+                const charMesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), charMat);
+                charMesh.position.set(0, 0.02, 0.02);
 
-        // Lengan Kiri & Kanan
-        [-0.36, 0.36].forEach(ax => {
-            const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.56, 12), skinMat);
-            arm.position.set(ax, -0.02, 0.05);
-            arm.rotation.z = ax < 0 ? 0.32 : -0.32;
-            this.avatarGroup.add(arm);
-        });
-
-        // 3. Aksesori Khas Tiap Karakter
-        if (personaKey === "ayaka") {
-            const ponytail = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.85, 14), hairMat);
-            ponytail.position.set(0, 0.55, -0.46);
-            ponytail.rotation.x = 0.45;
-
-            const hairpin = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.025, 8, 20), goldMat);
-            hairpin.position.set(0, 0.88, -0.28);
-
-            const fan = new THREE.Mesh(new THREE.CircleGeometry(0.34, 16, 0, Math.PI), accentMat);
-            fan.position.set(0.46, 0.05, 0.28);
-            fan.rotation.z = -0.35;
-
-            this.avatarGroup.add(ponytail, hairpin, fan);
-        } else if (personaKey === "citlali") {
-            const headband = new THREE.Mesh(new THREE.TorusGeometry(0.43, 0.04, 10, 28), goldMat);
-            headband.rotation.x = Math.PI / 2.2;
-            headband.position.y = 0.84;
-
-            const itzpapa = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.22), accentMat);
-            itzpapa.position.set(-0.55, -0.15, 0.25);
-            itzpapa.rotation.z = 0.3;
-
-            this.avatarGroup.add(headband, itzpapa);
-        } else if (personaKey === "furina") {
-            const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.04, 24), dressMat);
-            hatBrim.position.set(0.12, 1.04, 0.02);
-            hatBrim.rotation.z = -0.22;
-
-            const hatTop = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.32, 24), dressMat);
-            hatTop.position.set(0.16, 1.2, 0.02);
-            hatTop.rotation.z = -0.22;
-
-            const hatRibbon = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.245, 0.07, 24), accentMat);
-            hatRibbon.position.set(0.13, 1.09, 0.02);
-            hatRibbon.rotation.z = -0.22;
-
-            this.avatarGroup.add(hatBrim, hatTop, hatRibbon);
-        }
+                this.modelContainer.add(auraMesh, charMesh);
+            };
+            img.onerror = () => tryUrl(idx + 1);
+            img.src = urls[idx];
+        };
+        tryUrl(0);
     }
 
     setCharacter(personaKey, profile) {
         if (!this.scene) return;
-        this.buildCharacterMesh(personaKey);
+
         this.outerRing.material.color.setHex(profile.themeColor);
         this.crystal.material.color.setHex(profile.themeColor);
         this.crystal.material.emissive.setHex(profile.themeColor);
         this.rimLight.color.setHex(profile.themeColor);
         this.particlesMat.color.setHex(profile.accentColor);
         this.syncSize();
+
+        const assetInfo = CHARACTER_3D_ASSETS[personaKey] || CHARACTER_3D_ASSETS.ayaka;
+
+        if (typeof THREE.GLTFLoader !== "undefined" && assetInfo.glbPath) {
+            const loader = new THREE.GLTFLoader();
+            loader.load(
+                assetInfo.glbPath,
+                (gltf) => {
+                    this.clearModelContainer();
+                    const model = gltf.scene;
+
+                    const box = new THREE.Box3().setFromObject(model);
+                    const size = box.getSize(new THREE.Vector3());
+                    const scale = 2.45 / Math.max(size.y, 0.01);
+                    model.scale.setScalar(scale);
+
+                    box.setFromObject(model);
+                    const center = box.getCenter(new THREE.Vector3());
+                    model.position.set(-center.x, -box.min.y - 1.2, -center.z);
+
+                    this.applyGenshinToonShader(model);
+                    this.modelContainer.add(model);
+
+                    if (gltf.animations && gltf.animations.length > 0) {
+                        this.mixer = new THREE.AnimationMixer(model);
+                        this.mixer.clipAction(gltf.animations[0]).play();
+                    }
+                },
+                undefined,
+                () => {
+                    this.loadOfficialSplash3D(assetInfo.splashUrls, profile.themeColor);
+                }
+            );
+        } else {
+            this.loadOfficialSplash3D(assetInfo.splashUrls, profile.themeColor);
+        }
     }
 
     animate() {
         requestAnimationFrame(() => this.animate());
-        const t = this.clock.getElapsedTime();
+        const delta = this.clock.getDelta();
+        const elapsed = this.clock.getElapsedTime();
 
-        this.avatarGroup.position.y = Math.sin(t * 2.2) * 0.05;
+        if (this.mixer) {
+            this.mixer.update(delta);
+        } else {
+            this.modelContainer.position.y = Math.sin(elapsed * 2.1) * 0.045;
+        }
+
         if (!this.isDragging) {
-            this.targetRotY = Math.sin(t * 0.75) * 0.32;
+            this.targetRotY = Math.sin(elapsed * 0.7) * 0.25;
         }
         this.rootGroup.rotation.y += (this.targetRotY - this.rootGroup.rotation.y) * 0.08;
 
-        this.outerRing.rotation.z = t * 0.65;
-        this.crystal.rotation.y = t * 1.4;
-        this.crystal.position.y = 0.65 + Math.sin(t * 3) * 0.08;
-        this.particles.rotation.y = t * 0.25;
+        this.outerRing.rotation.z = elapsed * 0.65;
+        this.crystal.rotation.y = elapsed * 1.4;
+        this.crystal.position.y = 0.68 + Math.sin(elapsed * 3) * 0.08;
+        this.particles.rotation.y = elapsed * 0.25;
 
         this.renderer.render(this.scene, this.camera);
     }
@@ -804,7 +808,7 @@ class TeyvatVoiceEngine {
 class TeyvatCompanionBrain {
     constructor() {
         this.apiUrl = "https://api.groq.com/openai/v1/chat/completions";
-        this.apiKey = localStorage.getItem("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") || "";
+        this.apiKey = localStorage.getItem("luqman_user_groq_key") || "";
 
         const savedModel = localStorage.getItem("luqman_ayaka_model");
         this.model = ACTIVE_GROQ_MODELS.includes(savedModel) ? savedModel : "openai/gpt-oss-120b";
@@ -1907,7 +1911,7 @@ if (bgmToggleBtn) {
                 gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
                 gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.8);
                 osc.connect(gain);
-                gain.connect(audioCtx.destination);
+                gain.connect(ctxAudio.destination);
                 osc.start();
                 osc.stop(audioCtx.currentTime + 1.8);
             }, 1400);
