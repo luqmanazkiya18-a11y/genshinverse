@@ -804,7 +804,7 @@ class TeyvatVoiceEngine {
 class TeyvatCompanionBrain {
     constructor() {
         this.apiUrl = "https://api.groq.com/openai/v1/chat/completions";
-        this.apiKey = localStorage.getItem("luqman_user_groq_key") || "";
+        this.apiKey = localStorage.getItem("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") || "";
 
         const savedModel = localStorage.getItem("luqman_ayaka_model");
         this.model = ACTIVE_GROQ_MODELS.includes(savedModel) ? savedModel : "openai/gpt-oss-120b";
