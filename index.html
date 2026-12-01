@@ -6,8 +6,9 @@
     <title>Luqman — Teyvat Archive, 3D AI Companion & Voice</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Three.js untuk Model 3D Karakter & Jembatan Celestia -->
+    <!-- Three.js & GLTFLoader untuk Model 3D Karakter Asli Genshin & Jembatan Celestia -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 </head>
 <body data-vision="cryo">
 
@@ -29,7 +30,6 @@
             <canvas id="celestia-3d-canvas"></canvas>
             <div class="celestia-vignette"></div>
 
-            <!-- Bar Atas Pengaturan Server & UID seperti Login Genshin -->
             <div class="login-top-bar">
                 <span class="login-version">Ver. 5.8 • Teyvat Chronicle</span>
                 <div class="login-server-pill">
@@ -37,7 +37,6 @@
                 </div>
             </div>
 
-            <!-- Tengah: Prompt "Click to Begin" -->
             <div class="celestia-center-prompt">
                 <div class="genshin-title-crest">
                     <span class="crest-wing left">━━ ✦</span>
@@ -49,10 +48,8 @@
                 </button>
             </div>
 
-            <!-- Bawah: Bar 7 Simbol Elemen Khas Loading Screen Genshin -->
             <div class="genshin-authentic-bar-wrap">
                 <div class="genshin-7-elements" id="genshin-7-elements">
-                    <!-- 7 SVG Elemen Asli Genshin Impact -->
                     <div class="g-el-icon" data-idx="0" title="Pyro">
                         <svg viewBox="0 0 64 64"><path d="M32 6C24 18 14 26 14 39c0 10 8 19 18 19s18-9 18-19c0-9-6-17-12-24-1 5-4 8-7 8 1-6 1-12 1-17z"/></svg>
                     </div>
@@ -83,7 +80,6 @@
             </div>
         </div>
 
-        <!-- Pintu Putih Cahaya Celestia saat Masuk -->
         <div class="celestia-white-flash" id="celestia-white-flash"></div>
     </div>
 
@@ -278,7 +274,7 @@
                             <span id="trivia-category" class="trivia-tag">ARSIP #01 • KREATOR</span>
                             <h4 id="trivia-heading">Visi di Balik Kamisato Estate</h4>
                             <p id="trivia-body">
-                                Luqman merancang sistem ini agar setiap pengunjung merasakan atmosfer autentik Genshin Impact—mulai dari jembatan Celestia 3D hingga AI bersuara interaktif.
+                                Luqman merancang sistem ini agar setiap pengunjung merasakan atmosfer autentik Genshin Impact—mulai dari jembatan & gerbang Celestia 3D hingga AI bersuara interaktif.
                             </p>
                         </div>
                         <div class="trivia-dots" id="trivia-dots"></div>
@@ -311,7 +307,6 @@
                         <div class="corner-ornament bl"></div>
                         <div class="corner-ornament br"></div>
 
-                        <!-- Pemilih 3 Karakter AI -->
                         <div class="persona-switcher three-cols">
                             <button type="button" class="persona-btn active" data-persona="ayaka">
                                 ❄️ Ayaka
@@ -364,7 +359,6 @@
                             <small id="mood-indicator" class="mood-text">Suasana Hati: Menunggu dengan sabar...</small>
                         </div>
 
-                        <!-- Pengaturan API Groq Pribadi (UTUH) -->
                         <div class="api-box">
                             <label for="groq-api-key">🔑 Groq API Key Milikmu</label>
                             <div class="key-input-group">
@@ -398,7 +392,6 @@
                         </div>
                     </aside>
 
-                    <!-- Area Chat Kanan + Input Suara ala ChatGPT -->
                     <div class="genshin-frame chat-panel">
                         <div class="chat-header">
                             <div class="chat-header-user">
