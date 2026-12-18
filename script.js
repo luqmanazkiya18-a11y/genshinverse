@@ -211,7 +211,7 @@ const MODEL_LABELS = {
 class TeyvatCompanionBrain {
     constructor() {
         this.apiUrl = "https://api.groq.com/openai/v1/chat/completions";
-        this.apiKey = localStorage.getItem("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") || "";
+        this.apiKey = localStorage.getItem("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") || "";
         const savedModel = localStorage.getItem("luqman_ayaka_model");
         this.model = ACTIVE_GROQ_MODELS.includes(savedModel) ? savedModel : "openai/gpt-oss-120b";
 
@@ -356,12 +356,12 @@ class TeyvatCompanionBrain {
 }
 
 /* =========================================================
-   2. INISIALISASI HALAMAN & UI
+   2. INISIALISASI HALAMAN & LOADING SCREEN
    ========================================================= */
 document.addEventListener("DOMContentLoaded", () => {
     const companion = new TeyvatCompanionBrain();
 
-    // Loading Screen
+    // Enhanced Loading Screen
     const loader = document.getElementById("genshin-loader");
     const fillBar = document.getElementById("elements-fill");
     const elementSlots = document.querySelectorAll(".gi-el-slot");
@@ -369,28 +369,61 @@ document.addEventListener("DOMContentLoaded", () => {
     const loadText = document.getElementById("loading-text");
     const enterBtn = document.getElementById("enter-gate-btn");
 
+    const loadingStages = [
+        { min: 0,  title: "Teyvat Chronicle • Luqman", text: "Menyelaraskan Ley Line dan arsip Irminsul..." },
+        { min: 28, title: "Dual Mode AI Companion", text: "Memuat dua sisi jiwa Kamisato Ayaka, Citlali, Furina & Keqing..." },
+        { min: 58, title: "Permohonan Bintang", text: "Menyiapkan konstelasi dan gerbang Wish Quad Rate-Up..." },
+        { min: 84, title: "Gerbang Teyvat Siap", text: "Resonansi tujuh elemen telah mencapai keseimbangan sempurna." }
+    ];
+
     let progress = 0;
-    const interval = setInterval(() => {
-        progress += 4;
-        fillBar.style.width = `${progress}%`;
-        const activeCount = Math.floor((progress / 100) * elementSlots.length);
-        elementSlots.forEach((slot, idx) => {
-            if (idx < activeCount) slot.classList.add("lit");
+    let lastStageIdx = -1;
+
+    if (loader && fillBar && enterBtn) {
+        const loadingTimer = setInterval(() => {
+            const step = progress < 70 ? 2.5 : (progress < 92 ? 1.8 : 3.2);
+            progress = Math.min(100, progress + step);
+            fillBar.style.width = `${progress}%`;
+
+            const activeCount = Math.ceil((progress / 100) * elementSlots.length);
+            elementSlots.forEach((slot, idx) => {
+                slot.classList.toggle("lit", idx < activeCount && progress > 0);
+            });
+
+            let stageIdx = 0;
+            loadingStages.forEach((st, i) => {
+                if (progress >= st.min) stageIdx = i;
+            });
+
+            if (stageIdx !== lastStageIdx) {
+                lastStageIdx = stageIdx;
+                if (tipTitle && loadText) {
+                    tipTitle.style.opacity = "0";
+                    loadText.style.opacity = "0";
+                    setTimeout(() => {
+                        tipTitle.textContent = loadingStages[stageIdx].title;
+                        loadText.textContent = loadingStages[stageIdx].text;
+                        tipTitle.style.opacity = "1";
+                        loadText.style.opacity = "1";
+                    }, 180);
+                }
+            }
+
+            if (progress >= 100) {
+                clearInterval(loadingTimer);
+                elementSlots.forEach(slot => slot.classList.add("lit"));
+                enterBtn.classList.remove("hidden");
+            }
+        }, 55);
+
+        enterBtn.addEventListener("click", () => {
+            playGateSound();
+            loader.classList.add("fade-out");
+            setTimeout(() => {
+                loader.style.display = "none";
+            }, 900);
         });
-        const triviaIdx = Math.min(Math.floor((progress / 100) * LUQMAN_TRIVIA_LIST.length), LUQMAN_TRIVIA_LIST.length - 1);
-        tipTitle.textContent = LUQMAN_TRIVIA_LIST[triviaIdx].title;
-        loadText.textContent = LUQMAN_TRIVIA_LIST[triviaIdx].body;
-
-        if (progress >= 100) {
-            clearInterval(interval);
-            enterBtn.classList.remove("hidden");
-        }
-    }, 60);
-
-    enterBtn.addEventListener("click", () => {
-        playGateSound();
-        loader.classList.add("fade-out");
-    });
+    }
 
     // Trivia Luqman
     let currentTriviaIndex = 0;
@@ -943,7 +976,7 @@ document.getElementById("bgm-toggle").addEventListener("click", function () {
             osc.frequency.value = notes[Math.floor(Math.random() * notes.length)];
             gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
             gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.8);
-            osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 1.8);
+            osc.connect(gain); gain.connect(ctxAudio.destination); osc.start(); osc.stop(audioCtx.currentTime + 1.8);
         }, 1400);
     } else clearInterval(bgmTimer);
 });
