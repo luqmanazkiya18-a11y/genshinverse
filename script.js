@@ -2,7 +2,7 @@
    LUQMAN'S TEYVAT CHRONICLE — 4 AI COMPANIONS × 3 SISI (TRIPLE MODE)
    Karakter: Kamisato Ayaka • Citlali • Furina • Keqing
    ============================================================================ */
-
+console.log("script.js BERHASIL DIMUAT");
 function getCharAssets(codeName) {
     return {
         avatarPrimary: `https://enka.network/ui/UI_AvatarIcon_${codeName}.png`,
