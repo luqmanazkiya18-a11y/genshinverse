@@ -413,7 +413,7 @@ class TeyvatCompanionBrain {
 document.addEventListener("DOMContentLoaded", () => {
     const companion = new TeyvatCompanionBrain();
 
-    // Enhanced Loading Screen
+   // Enhanced Loading Screen (Anti-Bug Version)
     const loader = document.getElementById("genshin-loader");
     const fillBar = document.getElementById("elements-fill");
     const elementSlots = document.querySelectorAll(".gi-el-slot");
@@ -431,15 +431,24 @@ document.addEventListener("DOMContentLoaded", () => {
     let progress = 0;
     let lastStageIdx = -1;
 
-    if (loader && fillBar && enterBtn) {
+    function finishLoading() {
+        progress = 100;
+        if (fillBar) fillBar.style.width = "100%";
+        elementSlots.forEach(slot => slot.classList.add("lit"));
+        if (enterBtn) {
+            enterBtn.classList.remove("hidden");
+            enterBtn.style.display = "inline-block";
+        }
+    }
+
+    if (loader) {
         const loadingTimer = setInterval(() => {
-            const step = progress < 70 ? 2.5 : (progress < 92 ? 1.8 : 3.2);
-            progress = Math.min(100, progress + step);
-            fillBar.style.width = `${progress}%`;
+            progress = Math.min(100, progress + 3.5);
+            if (fillBar) fillBar.style.width = `${progress}%`;
 
             const activeCount = Math.ceil((progress / 100) * elementSlots.length);
             elementSlots.forEach((slot, idx) => {
-                slot.classList.toggle("lit", idx < activeCount && progress > 0);
+                slot.classList.toggle("lit", idx < activeCount);
             });
 
             let stageIdx = 0;
@@ -447,36 +456,35 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (progress >= st.min) stageIdx = i;
             });
 
-            if (stageIdx !== lastStageIdx) {
+            if (stageIdx !== lastStageIdx && tipTitle && loadText) {
                 lastStageIdx = stageIdx;
-                if (tipTitle && loadText) {
-                    tipTitle.style.opacity = "0";
-                    loadText.style.opacity = "0";
-                    setTimeout(() => {
-                        tipTitle.textContent = loadingStages[stageIdx].title;
-                        loadText.textContent = loadingStages[stageIdx].text;
-                        tipTitle.style.opacity = "1";
-                        loadText.style.opacity = "1";
-                    }, 180);
-                }
+                tipTitle.textContent = loadingStages[stageIdx].title;
+                loadText.textContent = loadingStages[stageIdx].text;
             }
 
             if (progress >= 100) {
                 clearInterval(loadingTimer);
-                elementSlots.forEach(slot => slot.classList.add("lit"));
-                enterBtn.classList.remove("hidden");
+                finishLoading();
             }
         }, 55);
 
-        enterBtn.addEventListener("click", () => {
-            playGateSound();
-            loader.classList.add("fade-out");
-            setTimeout(() => {
-                loader.style.display = "none";
-            }, 900);
-        });
-    }
+        // Pengaman: maksimal 3 detik tombol masuk wajib muncul
+        setTimeout(() => {
+            clearInterval(loadingTimer);
+            finishLoading();
+        }, 3000);
 
+        if (enterBtn) {
+            enterBtn.addEventListener("click", () => {
+                if (typeof playGateSound === "function") playGateSound();
+                loader.classList.add("fade-out");
+                loader.style.pointerEvents = "none";
+                setTimeout(() => {
+                    loader.style.display = "none";
+                }, 850);
+            });
+        }
+    }
     // Trivia Luqman
     let currentTriviaIndex = 0;
     const triviaCategory = document.getElementById("trivia-category");
