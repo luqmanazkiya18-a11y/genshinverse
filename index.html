@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Luqman — Teyvat Archive & AI Companion (Ayaka, Citlali, Furina & Keqing)</title>
+    <title>Luqman — Teyvat Archive & AI Companion (4 Karakter × 3 Sisi)</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -179,7 +179,7 @@
                         <span class="subtitle-gold">TRAVELER & DIGITAL ARCHITECT</span>
                         <h2 class="hero-name">Luqman</h2>
                         <p class="hero-desc">
-                            Selamat datang di arsip pribadi <strong>Luqman</strong>. Kini dilengkapi <strong>4 AI Companion</strong> (Ayaka, Citlali, Furina, dan Keqing) yang masing-masing memiliki <strong>2 sisi kepribadian berbeda</strong> yang bisa kamu ubah kapan saja.
+                            Selamat datang di arsip pribadi <strong>Luqman</strong>. Kini dilengkapi <strong>4 AI Companion</strong> (Ayaka, Citlali, Furina, dan Keqing) yang masing-masing memiliki <strong>3 sisi kepribadian</strong> termasuk mode <em>Plot Twist</em> persilangan sifat.
                         </p>
 
                         <div class="hero-stats-row">
@@ -193,12 +193,12 @@
                             </div>
                             <div class="h-stat">
                                 <span>AI Companion</span>
-                                <strong>4 Karakter × 2 Sisi</strong>
+                                <strong>4 Karakter × 3 Sisi</strong>
                             </div>
                         </div>
 
                         <button class="cta-enter-project page-switch-btn" data-target="page-projects" data-label="PROYEK: TEYVAT AI & KRONOLOGI">
-                            <span>✦ BUKA PROYEK: AI COMPANION (DUAL MODE), WISH & KRONOLOGI ✦</span>
+                            <span>✦ BUKA PROYEK: AI COMPANION (TRIPLE MODE), WISH & KRONOLOGI ✦</span>
                         </button>
                     </div>
 
@@ -223,14 +223,14 @@
     <main id="page-projects" class="main-page">
         <div class="container">
             <div class="project-subnav">
-                <button class="sub-tab-btn active" data-subtab="proj-ayaka-ai">✨ AI Companion (4 Karakter × 2 Sisi)</button>
+                <button class="sub-tab-btn active" data-subtab="proj-ayaka-ai">✨ AI Companion (4 Karakter × 3 Sisi)</button>
                 <button class="sub-tab-btn" data-subtab="proj-timeline">⏳ Kronologi Teyvat</button>
                 <button class="sub-tab-btn" data-subtab="proj-wish-sim">🌠 Permohonan (Wish)</button>
                 <button class="sub-tab-btn" data-subtab="proj-handbook">📖 Buku Panduan & Misi</button>
                 <button class="sub-tab-btn back-home page-switch-btn" data-target="page-luqman" data-label="PROFIL & TRIVIA LUQMAN">← Profil Luqman</button>
             </div>
 
-            <!-- SUB-TAB 1: AI COMPANION (AYAKA, CITLALI, FURINA & KEQING + 2 SISI) -->
+            <!-- SUB-TAB 1: AI COMPANION (AYAKA, CITLALI, FURINA & KEQING + 3 SISI) -->
             <section id="proj-ayaka-ai" class="sub-section active">
                 <div class="ai-layout">
                     <aside class="genshin-frame character-card" id="character-aside">
@@ -247,10 +247,11 @@
                             <button type="button" class="persona-btn" data-persona="keqing">⚡ Keqing</button>
                         </div>
 
-                        <!-- Pemilih 2 Sisi / Version untuk Karakter Aktif -->
-                        <div class="side-switcher">
+                        <!-- Pemilih 3 Sisi / Version untuk Karakter Aktif -->
+                        <div class="side-switcher tri-grid">
                             <button type="button" class="side-btn active" id="side-btn-a" data-side="a">Sisi 1</button>
                             <button type="button" class="side-btn" id="side-btn-b" data-side="b">Sisi 2</button>
+                            <button type="button" class="side-btn twist-btn" id="side-btn-c" data-side="c">Sisi 3</button>
                         </div>
 
                         <div class="char-banner">
@@ -265,13 +266,13 @@
 
                         <div class="affection-meter">
                             <div class="meter-header">
-                                <span id="meter-label">Tingkat Obsesi</span>
+                                <span id="meter-label">Tingkat Kedekatan</span>
                                 <span id="obsession-val">85%</span>
                             </div>
                             <div class="meter-bar">
                                 <div class="meter-fill" id="obsession-bar" style="width: 85%;"></div>
                             </div>
-                            <small id="mood-indicator" class="mood-text">Suasana Hati: Menunggu dengan sabar...</small>
+                            <small id="mood-indicator" class="mood-text">Suasana Hati: Tenang...</small>
                         </div>
 
                         <!-- Pengaturan API Groq Pribadi -->
@@ -373,7 +374,7 @@
                             <div class="tl-card">
                                 <div class="tl-era-badge">~ 2.000 – 3.700 TAHUN LALU • ARCHON WAR</div>
                                 <h3>3. Perang Archon & Terbentuknya The Seven</h3>
-                                <p>Para dewa bertarung memperebutkan tujuh Gnosis. <strong>Barbatos</strong> membebaskan Mondstadt dan <strong>Morax</strong> mendirikan kontrak damai di Liyue bersama para Qixing seperti <strong>Keqing</strong> di masa depan.</p>
+                                <p>Para dewa bertarung memperebutkan tujuh Gnosis. <strong>Barbatos</strong> membebaskan Mondstadt dan <strong>Morax</strong> mendirikan kontrak damai di Liyue.</p>
                                 <span class="tl-lore-note">Catatan Irminsul: Lahirnya Tujuh Bangsa & The Seven</span>
                             </div>
                         </article>
@@ -512,28 +513,28 @@
                             <div class="commission-item">
                                 <div>
                                     <strong>1. Upacara Teh bersama Ayaka</strong>
-                                    <p>Coba kedua sisi kepribadian Kamisato Ayaka.</p>
+                                    <p>Coba ketiga sisi kepribadian Kamisato Ayaka.</p>
                                 </div>
                                 <button class="genshin-btn gold-fill claim-quest-btn" data-reward="60">Klaim 60 💎</button>
                             </div>
                             <div class="commission-item">
                                 <div>
                                     <strong>2. Ramalan Bintang Citlali</strong>
-                                    <p>Lihat sisi manja Citlali di balik sikap tsundere-nya.</p>
+                                    <p>Coba sisi Twist: Posesif milik Citlali.</p>
                                 </div>
                                 <button class="genshin-btn gold-fill claim-quest-btn" data-reward="60">Klaim 60 💎</button>
                             </div>
                             <div class="commission-item">
                                 <div>
                                     <strong>3. Pesta Makaroni Furina</strong>
-                                    <p>Dengarkan sisi tulus Furina setelah pementasan selesai.</p>
+                                    <p>Dengarkan ketiga sisi kepribadian Furina.</p>
                                 </div>
                                 <button class="genshin-btn gold-fill claim-quest-btn" data-reward="60">Klaim 60 💎</button>
                             </div>
                             <div class="commission-item">
                                 <div>
                                     <strong>4. Inspeksi Malam bersama Keqing</strong>
-                                    <p>Sapa Yuheng Liyue di kedua sisinya yang emosional.</p>
+                                    <p>Lihat sisi Twist: Tsundere dari Yuheng Liyue.</p>
                                 </div>
                                 <button class="genshin-btn gold-fill claim-quest-btn" data-reward="120">Klaim 120 💎</button>
                             </div>
