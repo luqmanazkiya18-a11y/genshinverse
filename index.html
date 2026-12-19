@@ -563,6 +563,40 @@
         <p>✦ Ad Astra Abyssosque! Dibuat dengan dedikasi tinggi oleh <strong>Luqman</strong> • Terinspirasi dari Genshin Impact ✦</p>
     </footer>
 
-    <script src="script.js"></script>
+    <script src="script.js"></script><script>
+window.addEventListener("load", function () {
+    const loader = document.getElementById("genshin-loader");
+    const fillBar = document.getElementById("elements-fill");
+    const elementSlots = document.querySelectorAll(".gi-el-slot");
+    const enterBtn = document.getElementById("enter-gate-btn");
+
+    if (!loader || !fillBar) return;
+
+    let p = 0;
+    const t = setInterval(() => {
+        p = Math.min(100, p + 4);
+        fillBar.style.width = p + "%";
+
+        const active = Math.ceil((p / 100) * elementSlots.length);
+        elementSlots.forEach((el, i) => el.classList.toggle("lit", i < active));
+
+        if (p >= 100) {
+            clearInterval(t);
+            if (enterBtn) {
+                enterBtn.classList.remove("hidden");
+                enterBtn.style.display = "inline-block";
+            }
+        }
+    }, 50);
+
+    if (enterBtn) {
+        enterBtn.onclick = function () {
+            loader.classList.add("fade-out");
+            loader.style.pointerEvents = "none";
+            setTimeout(() => { loader.style.display = "none"; }, 800);
+        };
+    }
+});
+</script>
 </body>
 </html>
