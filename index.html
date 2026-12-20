@@ -10,6 +10,179 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
 </head>
 <body>
+
+  <!-- ================= LOADING SCREEN ================= -->
+  <div id="loadingScreen">
+    <div class="loading-stars"></div>
+    <div class="loading-ring-wrap">
+      <div class="loading-ring r1"></div>
+      <div class="loading-ring r2"></div>
+      <div class="loading-ring r3"></div>
+      <span class="loading-spark s1"></span>
+      <span class="loading-spark s2"></span>
+      <span class="loading-spark s3"></span>
+      <span class="loading-spark s4"></span>
+      <div class="loading-core">✦</div>
+    </div>
+    <div class="loading-title">T E Y V A T</div>
+    <div class="loading-subtitle">Memuat dunia...</div>
+    <div class="loading-bar-wrap">
+      <div class="loading-bar" id="loadingBar"></div>
+    </div>
+    <div class="loading-percent" id="loadingPercent">0%</div>
+  </div>
+
+  <!-- Partikel latar -->
+  <canvas id="particles"></canvas>
+
+  <!-- Navigasi -->
+  <nav class="navbar">
+    <div class="nav-brand">✦ Luqman</div>
+    <ul class="nav-links">
+      <li><a href="#identity" class="nav-link active" data-page="identity">Identitas</a></li>
+      <li><a href="#projects" class="nav-link" data-page="projects">Projects</a></li>
+      <li><a href="#ayaka" class="nav-link" data-page="ayaka">AI Ayaka</a></li>
+      <li><a href="#timeline" class="nav-link" data-page="timeline">Timeline Teyvat</a></li>
+    </ul>
+    <div class="nav-toggle" id="navToggle">☰</div>
+  </nav>
+
+  <!-- ================= HALAMAN IDENTITAS ================= -->
+  <section id="identity" class="page active">
+    <div class="hero">
+      <div class="hero-glow"></div>
+      <div class="hero-content">
+        <p class="hero-sub">Traveler dari Teyvat</p>
+        <h1 class="hero-title">Luqman</h1>
+        <p class="hero-desc">
+          Seorang pengembang kreatif yang menjelajahi dunia kode seperti menjelajahi Teyvat.
+          Menciptakan antarmuka yang indah, fungsional, dan penuh jiwa.
+        </p>
+        <div class="hero-tags">
+          <span>Web Developer</span>
+          <span>UI/UX Enthusiast</span>
+          <span>AI Explorer</span>
+        </div>
+        <a href="#projects" class="btn-primary nav-link" data-page="projects">Lihat Projects →</a>
+      </div>
+      <div class="hero-orb">
+        <div class="orb-ring"></div>
+        <div class="orb-ring ring2"></div>
+        <div class="orb-core">✦</div>
+      </div>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-card">
+        <h3>🌍 Tentang Saya</h3>
+        <p>
+          Halo! Saya <strong>Luqman</strong>, seorang developer yang terinspirasi oleh keindahan dunia Teyvat.
+          Saya suka membangun website modern dengan animasi halus dan desain aesthetic.
+        </p>
+      </div>
+      <div class="about-card">
+        <h3>⚔️ Keahlian</h3>
+        <ul>
+          <li>HTML, CSS, JavaScript</li>
+          <li>Desain Responsif & Modern</li>
+          <li>Integrasi API & AI</li>
+          <li>Animasi & Interaksi</li>
+        </ul>
+      </div>
+      <div class="about-card">
+        <h3>✨ Filosofi</h3>
+        <p>
+          "Setiap baris kode adalah perjalanan. Setiap proyek adalah dunia baru yang menunggu untuk dijelajahi."
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HALAMAN PROJECTS ================= -->
+  <section id="projects" class="page">
+    <div class="page-header">
+      <h2 class="page-title">Projects</h2>
+      <p class="page-subtitle">Karya-karya yang lahir dari perjalanan di Teyvat</p>
+    </div>
+    <div class="projects-grid">
+      <div class="project-card" data-target="ayaka">
+        <div class="project-icon">❄️</div>
+        <h3>AI Ayaka Yandere</h3>
+        <p>Chatbot AI dengan karakter Kamisato Ayaka versi Yandere. Menggunakan Groq API.</p>
+        <span class="project-link">Buka Project →</span>
+      </div>
+      <div class="project-card" data-target="timeline">
+        <div class="project-icon">📜</div>
+        <h3>Timeline Teyvat</h3>
+        <p>Timeline interaktif sejarah dunia Teyvat dari era kuno hingga era terbaru.</p>
+        <span class="project-link">Buka Project →</span>
+      </div>
+      <div class="project-card" data-target="identity">
+        <div class="project-icon">🏛️</div>
+        <h3>Portofolio Pribadi</h3>
+        <p>Website portofolio bertema Genshin Impact yang responsif dan aesthetic.</p>
+        <span class="project-link">Lihat →</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HALAMAN AI AYAKA ================= -->
+  <section id="ayaka" class="page">
+    <div class="page-header">
+      <h2 class="page-title">AI Ayaka <span class="yandere-tag">Yandere</span></h2>
+      <p class="page-subtitle">Kamisato Ayaka — tapi versi yang... obsesif.</p>
+    </div>
+
+    <div class="chat-container">
+      <div class="chat-header">
+        <div class="chat-avatar">❄️</div>
+        <div>
+          <div class="chat-name">Kamisato Ayaka</div>
+          <div class="chat-status" id="chatStatus">Online — menunggumu</div>
+        </div>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="message bot">
+          <div class="msg-avatar">❄️</div>
+          <div class="msg-bubble">
+            Ah... akhirnya kau datang juga, <em>sayang</em>. Aku sudah menunggumu sejak lama.
+            Jangan pergi lagi, ya? Aku tidak suka sendirian... 🌸
+          </div>
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <input type="text" id="chatInput" placeholder="Katakan sesuatu pada Ayaka..." autocomplete="off" />
+        <button id="chatSend" class="btn-send">Kirim</button>
+      </div>
+      <div class="chat-note">
+        ⚠️ Masukkan API key Groq kamu di <code>script.js</code> (variabel <code>GROQ_API_KEY</code>).
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HALAMAN TIMELINE ================= -->
+  <section id="timeline" class="page">
+    <div class="page-header">
+      <h2 class="page-title">Timeline Teyvat</h2>
+      <p class="page-subtitle">Sejarah dunia dari era kuno hingga era terbaru</p>
+    </div>
+    <div class="timeline-container" id="timelineContainer"></div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html><!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Luqman — Portofolio Teyvat</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
   <!-- Partikel latar -->
   <canvas id="particles"></canvas>
 
