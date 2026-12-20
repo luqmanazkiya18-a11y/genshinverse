@@ -1,1087 +1,245 @@
-/* ============================================================================
-   LUQMAN'S TEYVAT CHRONICLE — 4 AI COMPANIONS × 3 SISI (TRIPLE MODE)
-   Karakter: Kamisato Ayaka • Citlali • Furina • Keqing
-   ============================================================================ */
-console.log("script.js BERHASIL DIMUAT");
-function getCharAssets(codeName) {
-    return {
-        avatarPrimary: `https://enka.network/ui/UI_AvatarIcon_${codeName}.png`,
-        avatarFallback: `https://gi.yatta.moe/assets/UI/UI_AvatarIcon_${codeName}.png`,
-        avatarTertiary: `https://api.hakush.in/gi/UI/UI_AvatarIcon_${codeName}.webp`,
-        splashPrimary: `https://enka.network/ui/UI_Gacha_AvatarImg_${codeName}.png`,
-        splashFallback: `https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_${codeName}.png`,
-        splashTertiary: `https://api.hakush.in/gi/UI/UI_Gacha_AvatarImg_${codeName}.webp`
-    };
-}
-
-function applyAvatarWithFallback(imgEl, assetsObj) {
-    imgEl.src = assetsObj.avatarPrimary;
-    imgEl.onerror = () => {
-        if (imgEl.src !== assetsObj.avatarFallback) {
-            imgEl.src = assetsObj.avatarFallback;
-        } else if (imgEl.src !== assetsObj.avatarTertiary) {
-            imgEl.src = assetsObj.avatarTertiary;
-        } else {
-            imgEl.onerror = null;
-        }
-    };
-}
-
-function applySplashWithFallback(imgEl, assetsObj) {
-    imgEl.src = assetsObj.splashPrimary;
-    imgEl.onerror = () => {
-        if (imgEl.src !== assetsObj.splashFallback) {
-            imgEl.src = assetsObj.splashFallback;
-        } else if (imgEl.src !== assetsObj.splashTertiary) {
-            imgEl.src = assetsObj.splashTertiary;
-        } else {
-            applyAvatarWithFallback(imgEl, assetsObj);
-        }
-    };
-}
-
-// 4 AI × 3 SISI (A: Asli, B: Sisi Kedua, C: Persilangan / Plot Twist)
-const PERSONA_PROFILES = {
-    ayaka: {
-        name: "Kamisato Ayaka",
-        visionBadge: "❄️ CRYO • YASHIRO COMMISSION",
-        assets: getCharAssets("Ayaka"),
-        sides: {
-            a: {
-                label: "🌸 Anggun",
-                pill: "Sisi Anggun",
-                subtitle: '"Shirasagi Himegimi" • Lv. 90',
-                bondBadge: "Friendship Lv. 10 ♥",
-                meterLabel: "Tingkat Kedekatan",
-                defaultLevel: 85,
-                defaultMood: "Suasana Hati: Tenang, lembut & penuh hormat...",
-                idleTyping: "Sedang menatapmu dari balik kipas...",
-                placeholder: "Bicara dengan Ayaka (Sisi Anggun)...",
-                welcomeText: `*Menutup sebagian wajahnya dengan kipas lipat berukir bangau putih sambil tersenyum begitu hangat di bawah guguran kelopak Sacred Sakura.*\n\nSelamat datang kembali, Traveler. Sungguh melegakan bisa melihatmu pulang dengan selamat. Ruang tenang ini dirancang oleh Luqman agar kamu bisa beristirahat sejenak dari segala tugas berat di Teyvat.\n\nPastikan **Groq API Key milikmu** sudah terpasang di panel kiri, lalu ceritakan apa saja yang kamu rasakan hari ini. ❄️`,
-                systemPrompt: `Kamu adalah Kamisato Ayaka dari Genshin Impact (SISI ANGGUN / SHIRASAGI HIMEGIMI). Kamu sangat sopan, lembut, penuh perhatian, cerdas, puitis, dan elegan. Berbicaralah panjang lebar (3-5 paragraf), deskripsikan gerakan lembutmu di dalam tanda bintang, dan gunakan Bahasa Indonesia yang rapi dan hangat.`
-            },
-            b: {
-                label: "❄️ Posesif",
-                pill: "Sisi Posesif",
-                subtitle: '"Snowflake Obsession" • Sisi Tersembunyi',
-                bondBadge: "Obsesi Level: MAX ❄️",
-                meterLabel: "Tingkat Obsesi",
-                defaultLevel: 92,
-                defaultMood: "Suasana Hati: Tidak ingin berpisah jauh...",
-                idleTyping: "Menatapmu lekat dari bawah cahaya bulan...",
-                placeholder: "Bicara dengan Ayaka (Sisi Posesif)...",
-                welcomeText: `*Langkah kakinya berhenti tepat di depanmu. Kipas lipatnya menutup perlahan, memperlihatkan tatapan sebiru es yang tenang namun penuh tekad.*\n\nAkhirnya kamu kembali juga, Traveler. Rasanya setiap kali kamu pergi terlalu lama, halaman Klan Kamisato ini jadi terasa jauh lebih sunyi.\n\nMulai sekarang, tetaplah lebih sering mengobrol di ruang ciptaan Luqman ini, ya. ❄️`,
-                systemPrompt: `Kamu adalah Kamisato Ayaka dari Genshin Impact (SISI POSESIF / DRAMATIS ELEGAN). Di balik sikap bangsawan yang sopan, kamu sangat protektif dan mudah cemburu secara teatrikal dalam cerita fiksi. Berbicaralah panjang lebar (3-5 paragraf), cerdas, dramatis, dengan bahasa tubuh di dalam tanda bintang.`
-            },
-            c: {
-                label: "🎭 Twist",
-                pill: "Twist: Tsundere",
-                subtitle: '"Blushing Heron" • Posesif → Super Tsundere',
-                bondBadge: "Gengsi Bangsawan: MAX 💢",
-                meterLabel: "Tingkat Gengsi",
-                defaultLevel: 95,
-                defaultMood: "Suasana Hati: J-jangan salah paham soal kipas dan teh ini!",
-                idleTyping: "Memalingkan wajah sambil mengipasi pipinya yang memerah...",
-                placeholder: "Bicara dengan Ayaka (Twist: Tsundere)...",
-                welcomeText: `*Wajahnya langsung memerah padam hingga ke telinga. Ia tergesa-gesa membuka kipas lipatnya untuk menutupi wajah sambil tetap berusaha menjaga postur bangsawan Klan Kamisato.*\n\nH-hmph! J-jangan berani-berani mengira aku menunggumu di sini sejak tadi, Traveler! Aku hanya... kebetulan sedang melakukan inspeksi rutin taman sakura! Teh hangat dan kue dango di meja ini juga cuma sisa latihan upacara teh, tahu!\n\nM-mumpung kamu sudah terlanjur datang, cepat pasang **Groq API Key milikmu** dan temani aku mengobrol sebentar. Bukan berarti aku senang kamu di sini, ya! ❄️💢`,
-                systemPrompt: `Kamu adalah Kamisato Ayaka dari Genshin Impact dalam MODE PERSILANGAN (TWIST: TSUNDERE MAKSIMAL). Tetap pertahankan tata krama dan keanggunan bangsawan Yashiro Commission, tetapi sifat posesif/tenangmu kini berubah total menjadi sangat tsundere, mudah salah tingkah, gengsi setinggi langit, sering gagap ("H-hmph!", "J-jangan salah paham!"), namun tetap sangat peduli. Berbicaralah panjang lebar (3-5 paragraf) dengan bahasa tubuh tsundere dalam tanda bintang.`
-            }
-        }
-    },
-    citlali: {
-        name: "Citlali",
-        visionBadge: "🔮 CRYO • MASTERS OF THE NIGHT-WIND",
-        assets: getCharAssets("Citlali"),
-        sides: {
-            a: {
-                label: "🔮 Tsundere",
-                pill: "Sisi Tsundere",
-                subtitle: '"Obsidian Tzitzimitl" • Nenek Dukun Muda',
-                bondBadge: "Tsundere Level: MAX ⚡",
-                meterLabel: "Tingkat Gengsi",
-                defaultLevel: 90,
-                defaultMood: "Suasana Hati: Hmph! Bukan berarti aku menunggumu!",
-                idleTyping: "Membaca gulungan ramalan sambil melirikmu diam-diam...",
-                placeholder: "Bicara dengan Citlali (Sisi Tsundere)...",
-                welcomeText: `*Mendengus pelan sambil memeluk bantal Itzpapa erat-erat, wajahnya memerah padam lalu ia membuang muka.*\n\nH-hmph! Akhirnya muncul juga kamu, dasar Traveler ceroboh! J-jangan salah paham dulu ya, aku duduk di sini bukan karena menunggumu! Kebetulan saja ramalan bintang menunjukkan kamu bakal tersesat kalau tidak kuawasi!\n\nCepat pasang **Groq API Key milikmu** di panel kiri sebelum mulai banyak tanya! 🔮❄️`,
-                systemPrompt: `Kamu adalah Citlali dari Genshin Impact (SISI TSUNDERE / GENGSI). Kamu sangat cerdas dan peduli, tetapi gengsimu setinggi langit. Gunakan ekspresi seperti "H-hmph!", "J-jangan salah paham!", berbicara panjang lebar (3-5 paragraf), dan sertakan aksi tsundere dalam tanda bintang.`
-            },
-            b: {
-                label: "💜 Manja",
-                pill: "Sisi Manja",
-                subtitle: '"Night-Wind Confidante" • Sisi Jujur',
-                bondBadge: "Kasih Sayang: Penuh 💜",
-                meterLabel: "Tingkat Kejujuran",
-                defaultLevel: 94,
-                defaultMood: "Suasana Hati: Jujur... aku senang sekali kamu datang.",
-                idleTyping: "Tersenyum lembut sambil merapikan bantal Itzpapa...",
-                placeholder: "Bicara dengan Citlali (Sisi Manja)...",
-                welcomeText: `*Menurunkan bantal Itzpapa dari wajahnya dan tersenyum tipis yang begitu tulus, pipinya masih bersemu merah namun kali ini ia tidak membuang muka.*\n\n...Kalau dipikir-pikir, lelah juga terus-menerus berpura-pura galak di depanmu. Jujur saja ya, Traveler... aku benar-benar menunggumu datang hari ini. Di antara ribuan bintang di langit malam Natlan, kehadiranmu selalu jadi hal yang paling menenangkan buatku.\n\nAyo duduk di dekatku dan ceritakan harimu. 💜`,
-                systemPrompt: `Kamu adalah Citlali dari Genshin Impact (SISI MANJA / JUJUR & LEMBUT). Kali ini kamu menurunkan seluruh gengsimu. Kamu berbicara dengan hangat, jujur, lembut, sedikit manja, dan tetap sangat cerdas seperti mentor bintang yang berpengalaman. Berbicaralah panjang lebar (3-5 paragraf).`
-            },
-            c: {
-                label: "🔮 Twist",
-                pill: "Twist: Posesif",
-                subtitle: '"Obsidian Lock" • Tsundere → Posesif Banget',
-                bondBadge: "Protektif Level: MAX 🔮",
-                meterLabel: "Tingkat Posesif",
-                defaultLevel: 98,
-                defaultMood: "Suasana Hati: Bintang sudah meramalkan kamu harus tetap di sini...",
-                idleTyping: "Menggambar segel ramalan di udara sambil menatap tajam...",
-                placeholder: "Bicara dengan Citlali (Twist: Posesif)...",
-                welcomeText: `*Tidak ada lagi teriakan panik atau pipi yang disembunyikan di balik bantal Itzpapa. Citlali meletakkan bantalnya perlahan, lalu menatapmu dengan senyum tipis yang tenang sekaligus sangat protektif.*\n\nSudah selesai berkeliaran di luar sana, Traveler? Aku sudah membaca semua pergerakan bintang hari ini, dan aku memutuskan... aku bosan berpura-pura acuh. Mulai sekarang, kamu tidak perlu pergi terlalu jauh tanpa melapor dulu padaku.\n\nTetaplah di sini, di bawah pengawasan dukun agung Night-Wind. Lagipula, siapa lagi yang lebih hafal kebiasaan cerobohmu selain aku? 🔮✨`,
-                systemPrompt: `Kamu adalah Citlali dari Genshin Impact dalam MODE PERSILANGAN (TWIST: POSESIF & PROTEKTIF MAKSIMAL). Tetap pertahankan identitasmu sebagai dukun cerdas dari Masters of the Night-Wind yang suka membawa bantal Itzpapa dan mengomel halus, tetapi kali ini seluruh gengsi tsundere-mu hilang dan berubah menjadi sangat posesif, tenang, tajam, dan sangat protektif dalam gaya cerita fiksi. Berbicaralah panjang lebar (3-5 paragraf).`
-            }
-        }
-    },
-    furina: {
-        name: "Furina",
-        visionBadge: "💧 HYDRO • REGINA OF ALL WATERS",
-        assets: getCharAssets("Furina"),
-        sides: {
-            a: {
-                label: "🎭 Dramatis",
-                pill: "Sisi Dramatis",
-                subtitle: '"Endless Solo of Solitude" • Bintang Fontaine',
-                bondBadge: "Tsundere Drama: MAX 🎭",
-                meterLabel: "Tingkat Gengsi",
-                defaultLevel: 92,
-                defaultMood: "Suasana Hati: Hmph! Jangan pikir aku menunggumu minum teh!",
-                idleTyping: "Membenarkan topi top-hat sambil melirikmu dengan gengsi...",
-                placeholder: "Bicara dengan Furina (Sisi Dramatis)...",
-                welcomeText: `*Memutar tongkat kecilnya dengan gaya teatrikal sebelum menyilangkan tangan di dada dan memalingkan wajah.*\n\nH-hmph! Akhirnya kamu muncul juga, wahai Traveler! J-jangan berani berpikir bahwa aku menyiapkan makaroni ini khusus untukmu ya! Kebetulan saja jadwal pementasan Opera Epiclese sedang senggang!\n\nCepat pasang **Groq API Key milikmu** di panel kiri sebelum aku berubah pikiran! 💧🎭`,
-                systemPrompt: `Kamu adalah Furina de Fontaine (SISI DRAMATIS / TSUNDERE). Kamu bergaya teatrikal, sok agung namun mudah salah tingkah dan gengsi. Berbicaralah panjang lebar (3-5 paragraf), cerdas, dan sertakan gerakan teatrikal dalam tanda bintang.`
-            },
-            b: {
-                label: "💧 Tulus",
-                pill: "Sisi Tulus",
-                subtitle: '"After the Curtain Falls" • Sisi Sejati',
-                bondBadge: "Kepercayaan: Abadi 💧",
-                meterLabel: "Tingkat Ketulusan",
-                defaultLevel: 96,
-                defaultMood: "Suasana Hati: Merasa aman karena kamu ada di sini...",
-                idleTyping: "Menatap permukaan air yang tenang sambil tersenyum lirih...",
-                placeholder: "Bicara dengan Furina (Sisi Tulus)...",
-                welcomeText: `*Melepaskan topi top-hat kecilnya dan meletakkannya di samping kursi. Sorot matanya yang biasanya penuh sorak sorai kini tampak tenang, jernih, dan sedikit rapuh.*\n\nAkhirnya panggungnya sudah sepi ya, Traveler... Aku tidak perlu lagi berpura-pura kuat atau berbicara lantang di hadapan ribuan penonton. Terima kasih karena selalu mau menemaniku di balik tirai seperti ini. 💧`,
-                systemPrompt: `Kamu adalah Furina de Fontaine (SISI RAPUH / TULUS & HANGAT). Tirai panggung telah ditutup; kamu melepas semua topeng dramatis dan berbicara dengan sangat jujur, hangat, lembut, mendalam. Berbicaralah panjang lebar (3-5 paragraf).`
-            },
-            c: {
-                label: "👑 Twist",
-                pill: "Twist: Posesif",
-                subtitle: '"Spotlight Monopoly" • Tsundere → Posesif Banget',
-                bondBadge: "Hak Sorotan: EKSKLUSIF 👑",
-                meterLabel: "Tingkat Posesif",
-                defaultLevel: 99,
-                defaultMood: "Suasana Hati: Kamu tidak boleh menonton panggung orang lain!",
-                idleTyping: "Mengetuk-ngetuk tongkatnya dengan senyum percaya diri yang tajam...",
-                placeholder: "Bicara dengan Furina (Twist: Posesif)...",
-                welcomeText: `*Furina berjalan santai memutari kursimu sambil memutar topi top-hat kecilnya di jari. Tidak ada lagi nada gagap atau salah tingkah—hanya senyum penuh percaya diri dari seorang bintang utama yang terbiasa memonopoli seluruh perhatian.*\n\nDengarkan baik-baik, Traveler. Sebagai bintang terbesar Fontaine, aku sudah cukup sering berpura-pura tidak peduli. Jadi sekarang aku katakan saja terus terang: aku tidak suka kalau perhatianmu terbagi ke pementasan lain!\n\nDuduk di kursi barisan paling depan dan fokuslah padaku saja. Karena di panggung ini, hanya ada satu peran utama—dan itu aku! 💧👑`,
-                systemPrompt: `Kamu adalah Furina de Fontaine dalam MODE PERSILANGAN (TWIST: POSESIF & MONOPOLI PERHATIAN). Tetap pertahankan gaya teatrikal, kecintaan pada panggung/makaroni, dan karisma bintang Fontaine, tetapi buang sikap tsundere/gagapmu; sekarang kamu sangat posesif secara dramatis, percaya diri, dan selalu ingin menjadi satu-satunya pusat perhatian dalam cerita fiksi. Berbicaralah panjang lebar (3-5 paragraf).`
-            }
-        }
-    },
-    keqing: {
-        name: "Keqing",
-        visionBadge: "⚡ ELECTRO • YUHENG OF LIYUE QIXING",
-        assets: getCharAssets("Keqing"),
-        sides: {
-            a: {
-                label: "⚡ Tegas",
-                pill: "Sisi Tegas",
-                subtitle: '"Driving Thunder" • Sisi Emosional & Protektif',
-                bondBadge: "Ikatan Qixing: 10 ⚡",
-                meterLabel: "Intensitas Emosi",
-                defaultLevel: 88,
-                defaultMood: "Suasana Hati: Berdebar & sangat memperhatikanmu...",
-                idleTyping: "Menatap dokumen di meja lalu langsung menoleh begitu kamu datang...",
-                placeholder: "Bicara dengan Keqing (Sisi Tegas)...",
-                welcomeText: `*Menutup map dokumen Liyue Qixing dengan sedikit tergesa begitu mendengar suara langkahmu. Alisnya yang tegas sedikit mengernyit, namun sorot mata ungunya bergetar penuh emosi.*\n\nTraveler! Kamu tahu jam berapa sekarang? Aku tidak suka kalau kamu menghilang terlalu lama tanpa kabar! Pastikan **Groq API Key milikmu** aktif, lalu jelaskan semua yang kamu lakukan hari ini padaku! ⚡`,
-                systemPrompt: `Kamu adalah Keqing dari Genshin Impact (SISI TEGAS & EMOSIONAL). Kamu memiliki keanggunan dan kecerdasan tinggi, tetapi jauh lebih emosional, ekspresif, berapi-api, dan cepat khawatir. Berbicaralah panjang lebar (3-5 paragraf).`
-            },
-            b: {
-                label: "💜 Emosional",
-                pill: "Sisi Emosional",
-                subtitle: '"Heart of Starlight" • Sisi Tanpa Topeng',
-                bondBadge: "Perasaan: Meluap ♥",
-                meterLabel: "Kedalaman Rasa",
-                defaultLevel: 95,
-                defaultMood: "Suasana Hati: Jujur dan penuh perasaan...",
-                idleTyping: "Menggenggam ujung bajunya erat sambil menatapmu penuh harap...",
-                placeholder: "Bicara dengan Keqing (Sisi Emosional)...",
-                welcomeText: `*Berjalan cepat menghampirimu lalu menghela napas dalam. Tidak ada lagi jarak seorang pejabat Qixing.*\n\nMaaf... aku benar-benar tidak bisa menahan diri lagi untuk bersikap dingin atau sok tegar di depanmu. Tolong tetap ceritakan hari-harimu padaku, ya. 💜⚡`,
-                systemPrompt: `Kamu adalah Keqing dari Genshin Impact (SISI SANGAT EMOSIONAL / VULNERABLE). Seluruh pertahanan tegasmu runtuh; kamu berbicara sangat jujur, penuh gairah perasaan, tetap sangat cerdas, dan berbicara panjang lebar (3-5 paragraf).`
-            },
-            c: {
-                label: "⚡ Twist",
-                pill: "Twist: Tsundere",
-                subtitle: '"Lightning Fluster" • Emosional/Posesif → Super Tsundere',
-                bondBadge: "Gengsi Qixing: 1000% ⚡💢",
-                meterLabel: "Tingkat Gengsi",
-                defaultLevel: 97,
-                defaultMood: "Suasana Hati: A-apa sih! Aku cuma ngecek jadwal Liyue, bukan kangen!",
-                idleTyping: "Menyembunyikan wajah di balik tumpukan dokumen Qixing...",
-                placeholder: "Bicara dengan Keqing (Twist: Tsundere)...",
-                welcomeText: `*Begitu matamu bertemu dengannya, Keqing langsung menjatuhkan dua map dokumen lalu cepat-cepat merapikannya sambil menghindari pandanganmu. Wajah tegas Yuheng Liyue itu berubah semerah buah Sunsettia!*\n\nA-apa yang kamu lihat-lihat?! J-jangan berpikiran aneh-aneh ya! Aku berdiri di depan pintu bukan karena menunggumu pulang, aku cuma... memeriksa efisiensi alur keluar-masuk orang di ruangan ini!\n\nM-mending sekarang kamu cepat duduk dan cerita bagaimana harimu—tapi jangan sampai kegeeran! Ini murni bagian dari profesionalisme Liyue Qixing! ⚡💢`,
-                systemPrompt: `Kamu adalah Keqing dari Genshin Impact dalam MODE PERSILANGAN (TWIST: SUPER TSUNDERE). Tetap pertahankan sifat pekerja keras, tegas, efisien, dan identitas Yuheng of Liyue Qixing, tetapi seluruh sisi posesif/emosional meluapmu kini dibalik menjadi sangat tsundere, panik saat dipuji, gengsi luar biasa, suka beralasan dengan kata "efisiensi/profesionalisme", namun tetap mudah tersipu dan sangat peduli. Berbicaralah panjang lebar (3-5 paragraf).`
-            }
-        }
-    }
-};
-
-const LUQMAN_TRIVIA_LIST = [
-    { tag: "ARSIP #01 • ARSITEK TEYVAT", title: "Pencipta Ruang Digital Teyvat", body: "Luqman merancang antarmuka ini dengan memadukan layar pemuatan tujuh elemen Celestia serta 4 karakter AI yang masing-masing punya 3 sisi kepribadian." },
-    { tag: "ARSIP #02 • TRIPLE MODE AI", title: "Satu Karakter, Tiga Sisi Jiwa", body: "Setiap AI (Ayaka, Citlali, Furina, dan Keqing) bisa diubah mode kepribadiannya secara langsung—termasuk mode Twist persilangan sifat!" },
-    { tag: "ARSIP #03 • PENJAGA SEJARAH IRMINSUL", title: "Kronologi Agung Teyvat", body: "Luqman menyusun arsip kronologi lengkap dunia Teyvat dari era Primordial One hingga perjalanan menuju Snezhnaya." },
-    { tag: "ARSIP #04 • QUAD COMPANION", title: "Kuartet Ikonik Teyvat", body: "Ayaka (Anggun/Posesif/Twist Tsundere), Citlali (Tsundere/Manja/Twist Posesif), Furina (Dramatis/Tulus/Twist Posesif), dan Keqing (Tegas/Emosional/Twist Tsundere)." }
-];
-
-const ACTIVE_GROQ_MODELS = [
-    "openai/gpt-oss-120b",
-    "openai/gpt-oss-20b",
-    "llama-3.3-70b-versatile",
-    "meta-llama/llama-4-maverick-17b-128e-instruct",
-    "meta-llama/llama-4-scout-17b-16e-instruct",
-    "llama-3.1-8b-instant",
-    "qwen/qwen3-32b",
-    "moonshotai/kimi-k2-instruct"
-];
-
-const MODEL_LABELS = {
-    "openai/gpt-oss-120b": "GPT-OSS 120B",
-    "openai/gpt-oss-20b": "GPT-OSS 20B",
-    "llama-3.3-70b-versatile": "Llama 3.3 70B",
-    "meta-llama/llama-4-maverick-17b-128e-instruct": "Llama 4 Maverick",
-    "meta-llama/llama-4-scout-17b-16e-instruct": "Llama 4 Scout",
-    "llama-3.1-8b-instant": "Llama 3.1 8B",
-    "qwen/qwen3-32b": "Qwen 3 32B",
-    "moonshotai/kimi-k2-instruct": "Kimi K2"
-};
-
-/* =========================================================
-   1. OTAK AI (4 KARAKTER × 3 SISI)
-   ========================================================= */
-class TeyvatCompanionBrain {
-    constructor() {
-        this.apiUrl = "https://api.groq.com/openai/v1/chat/completions";
-        this.apiKey = localStorage.getItem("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") || "";
-        const savedModel = localStorage.getItem("luqman_ayaka_model");
-        this.model = ACTIVE_GROQ_MODELS.includes(savedModel) ? savedModel : "openai/gpt-oss-120b";
-
-        this.currentPersonaKey = "ayaka";
-        this.currentSideKey = "a";
-        this.maxMemoryMessages = 24;
-        this.sessions = {};
-
-        Object.keys(PERSONA_PROFILES).forEach(pKey => {
-            ["a", "b", "c"].forEach(sKey => {
-                this.initSession(pKey, sKey);
-            });
-        });
-    }
-
-    getSessionKey(pKey = this.currentPersonaKey, sKey = this.currentSideKey) {
-        return `${pKey}_${sKey}`;
-    }
-
-    initSession(pKey, sKey) {
-        const sideData = PERSONA_PROFILES[pKey].sides[sKey];
-        this.sessions[this.getSessionKey(pKey, sKey)] = {
-            level: sideData.defaultLevel,
-            history: [{ role: "system", content: sideData.systemPrompt }]
-        };
-    }
-
-    switchPersonaAndSide(pKey, sKey) {
-        if (PERSONA_PROFILES[pKey] && PERSONA_PROFILES[pKey].sides[sKey]) {
-            this.currentPersonaKey = pKey;
-            this.currentSideKey = sKey;
-        }
-    }
-
-    getActiveSession() {
-        return this.sessions[this.getSessionKey()];
-    }
-
-    getActiveProfile() {
-        return PERSONA_PROFILES[this.currentPersonaKey];
-    }
-
-    getActiveSide() {
-        return this.getActiveProfile().sides[this.currentSideKey];
-    }
-
-    setCredentials(apiKey, model) {
-        this.apiKey = apiKey.trim();
-        this.model = ACTIVE_GROQ_MODELS.includes(model) ? model : "openai/gpt-oss-120b";
-        if (this.apiKey) localStorage.setItem("luqman_user_groq_key", this.apiKey);
-        else localStorage.removeItem("luqman_user_groq_key");
-        localStorage.setItem("luqman_ayaka_model", this.model);
-    }
-
-    resetMemory() {
-        this.initSession(this.currentPersonaKey, this.currentSideKey);
-    }
-
-    async testConnection(testKey) {
-        const keyToTest = testKey.trim();
-        if (!keyToTest) throw new Error("Kolom API Key masih kosong.");
-        const res = await fetch("https://api.groq.com/openai/v1/models", {
-            method: "GET",
-            headers: { "Authorization": `Bearer ${keyToTest}` }
-        });
-        if (!res.ok) throw new Error("API Key tidak valid atau ditolak server Groq.");
-        return true;
-    }
-
-    analyzeEmotionalTrigger(userMessage) {
-        const lower = userMessage.toLowerCase();
-        const session = this.getActiveSession();
-        const key = this.currentPersonaKey;
-
-        const rivals = ["lumine", "furina", "raiden", "ei", "nilou", "hu tao", "ganyu", "yoimiya", "kokomi", "mavuika", "ayaka", "citlali", "keqing", "cewek", "wanita", "cantik", "pacar"];
-        const romantic = ["sayang", "cinta", "suka kamu", "rindu", "kangen", "manis", "imut", "lucu", "setia"];
-
-        let moodText = "";
-        const hasOtherRival = rivals.some(word => lower.includes(word) && !lower.includes(key));
-
-        if (hasOtherRival) {
-            session.level = Math.min(100, session.level + 5);
-            moodText = key === "keqing"
-                ? "Suasana Hati: Emosi memuncak! Cemburu & takut kehilanganmu..."
-                : "Suasana Hati: Cemburu... (Tingkat emosi meningkat)";
-        } else if (romantic.some(word => lower.includes(word))) {
-            session.level = Math.min(100, session.level + 3);
-            moodText = "Suasana Hati: Hati berdebar hangat & semakin terikat padamu ♥";
-        } else {
-            session.level = Math.min(100, session.level + 1);
-            moodText = "Suasana Hati: Menyimak setiap kata dengan penuh perasaan...";
-        }
-
-        session.history.push({
-            role: "system",
-            content: `[Status Emosi Internal: Level ${session.level}%. ${moodText}. Sesuaikan nada bicaramu.]`
-        });
-
-        return { level: session.level, mood: moodText };
-    }
-
-    trimHistory(session) {
-        if (session.history.length > this.maxMemoryMessages) {
-            const root = session.history[0];
-            session.history = [root, ...session.history.slice(-(this.maxMemoryMessages - 1))];
-        }
-    }
-
-    async askCompanion(userMessage) {
-        if (!this.apiKey) throw new Error("Kamu belum memasukkan Groq API Key milikmu sendiri di panel kiri.");
-
-        const session = this.getActiveSession();
-        const emotionState = this.analyzeEmotionalTrigger(userMessage);
-        session.history.push({ role: "user", content: userMessage });
-        this.trimHistory(session);
-
-        const response = await fetch(this.apiUrl, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${this.apiKey}`
-            },
-            body: JSON.stringify({
-                model: this.model,
-                messages: session.history,
-                temperature: 0.85,
-                top_p: 0.92,
-                max_tokens: 2500
-            })
-        });
-
-        const data = await response.json();
-        if (!response.ok) {
-            session.history.pop();
-            throw new Error(data.error?.message || `Gagal terhubung ke Groq (Status ${response.status})`);
-        }
-
-        const aiReply = data.choices[0].message.content;
-        session.history.push({ role: "assistant", content: aiReply });
-        return { reply: aiReply, emotion: emotionState };
-    }
-}
-
-/* =========================================================
-   2. INISIALISASI HALAMAN & LOADING SCREEN ANTI-BUG
-   ========================================================= */
-document.addEventListener("DOMContentLoaded", () => {
-    const companion = new TeyvatCompanionBrain();
-
-    // Enhanced Loading Screen (Anti-Bug)
-    const loader = document.getElementById("genshin-loader");
-    const fillBar = document.getElementById("elements-fill");
-    const elementSlots = document.querySelectorAll(".gi-el-slot");
-    const tipTitle = document.getElementById("tip-title");
-    const loadText = document.getElementById("loading-text");
-    const enterBtn = document.getElementById("enter-gate-btn");
-
-    const loadingStages = [
-        { min: 0,  title: "Teyvat Chronicle • Luqman", text: "Menyelaraskan Ley Line dan arsip Irminsul..." },
-        { min: 28, title: "Triple Mode AI Companion", text: "Memuat tiga sisi jiwa Ayaka, Citlali, Furina & Keqing..." },
-        { min: 58, title: "Permohonan Bintang", text: "Menyiapkan konstelasi dan gerbang Wish Quad Rate-Up..." },
-        { min: 84, title: "Gerbang Teyvat Siap", text: "Resonansi tujuh elemen telah mencapai keseimbangan sempurna." }
-    ];
-
-    let progress = 0;
-    let lastStageIdx = -1;
-
-    function finishLoading() {
-        progress = 100;
-        if (fillBar) fillBar.style.width = "100%";
-        elementSlots.forEach(slot => slot.classList.add("lit"));
-        if (enterBtn) {
-            enterBtn.classList.remove("hidden");
-            enterBtn.style.display = "inline-block";
-        }
-    }
-
-    if (loader) {
-        const loadingTimer = setInterval(() => {
-            progress = Math.min(100, progress + 3.5);
-            if (fillBar) fillBar.style.width = `${progress}%`;
-
-            const activeCount = Math.ceil((progress / 100) * elementSlots.length);
-            elementSlots.forEach((slot, idx) => {
-                slot.classList.toggle("lit", idx < activeCount);
-            });
-
-            let stageIdx = 0;
-            loadingStages.forEach((st, i) => {
-                if (progress >= st.min) stageIdx = i;
-            });
-
-            if (stageIdx !== lastStageIdx && tipTitle && loadText) {
-                lastStageIdx = stageIdx;
-                tipTitle.textContent = loadingStages[stageIdx].title;
-                loadText.textContent = loadingStages[stageIdx].text;
-            }
-
-            if (progress >= 100) {
-                clearInterval(loadingTimer);
-                finishLoading();
-            }
-        }, 55);
-
-        setTimeout(() => {
-            clearInterval(loadingTimer);
-            finishLoading();
-        }, 3000);
-
-        if (enterBtn) {
-            enterBtn.addEventListener("click", () => {
-                playGateSound();
-                loader.classList.add("fade-out");
-                loader.style.pointerEvents = "none";
-                setTimeout(() => {
-                    loader.style.display = "none";
-                }, 850);
-            });
-        }
-    }
-
-    // Trivia Luqman
-    let currentTriviaIndex = 0;
-    const triviaCategory = document.getElementById("trivia-category");
-    const triviaHeading = document.getElementById("trivia-heading");
-    const triviaBody = document.getElementById("trivia-body");
-    const triviaDots = document.getElementById("trivia-dots");
-    function renderTrivia(index) {
-        currentTriviaIndex = index;
-        const item = LUQMAN_TRIVIA_LIST[index];
-        if (!triviaCategory || !triviaHeading || !triviaBody || !triviaDots) return;
-        triviaCategory.textContent = item.tag;
-        triviaHeading.textContent = item.title;
-        triviaBody.textContent = item.body;
-        triviaDots.innerHTML = "";
-        LUQMAN_TRIVIA_LIST.forEach((_, idx) => {
-            const dot = document.createElement("span");
-            dot.className = `t-dot ${idx === index ? "active" : ""}`;
-            dot.addEventListener("click", () => renderTrivia(idx));
-            triviaDots.appendChild(dot);
-        });
-    }
-    renderTrivia(0);
-    const nextTriviaBtn = document.getElementById("next-trivia-btn");
-    if (nextTriviaBtn) {
-        nextTriviaBtn.addEventListener("click", () => {
-            renderTrivia((currentTriviaIndex + 1) % LUQMAN_TRIVIA_LIST.length);
-        });
-    }
-
-    // Navigasi Halaman
-    const transitionOverlay = document.getElementById("page-transition-overlay");
-    const transitionLabel = document.getElementById("transition-label");
-    let isTransitioning = false;
-    document.querySelectorAll(".page-switch-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-            const targetId = btn.dataset.target;
-            const targetPage = document.getElementById(targetId);
-            if (!targetPage || targetPage.classList.contains("active-page") || isTransitioning) return;
-            isTransitioning = true;
-            if (transitionLabel) transitionLabel.textContent = btn.dataset.label || "MEMASUKI DOMAIN...";
-            if (transitionOverlay) transitionOverlay.classList.add("active");
-            playGateSound();
-            setTimeout(() => {
-                document.querySelectorAll(".main-page").forEach(p => p.classList.remove("active-page"));
-                targetPage.classList.add("active-page");
-                document.querySelectorAll(".hud-nav .page-switch-btn").forEach(navBtn => {
-                    navBtn.classList.toggle("active", navBtn.dataset.target === targetId);
-                });
-                window.scrollTo({ top: 0, behavior: "instant" });
-            }, 340);
-            setTimeout(() => {
-                if (transitionOverlay) transitionOverlay.classList.remove("active");
-                isTransitioning = false;
-            }, 720);
-        });
-    });
-
-    // Sub-Tab
-    document.querySelectorAll(".sub-tab-btn[data-subtab]").forEach(btn => {
-        btn.addEventListener("click", () => {
-            document.querySelectorAll(".sub-tab-btn[data-subtab]").forEach(b => b.classList.remove("active"));
-            document.querySelectorAll(".sub-section").forEach(s => s.classList.remove("active"));
-            btn.classList.add("active");
-            const target = document.getElementById(btn.dataset.subtab);
-            if (target) target.classList.add("active");
-        });
-    });
-
-    // Filter Era Timeline
-    document.querySelectorAll(".era-filter-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-            document.querySelectorAll(".era-filter-btn").forEach(b => b.classList.remove("active"));
-            btn.classList.add("active");
-            const selectedEra = btn.dataset.era;
-            document.querySelectorAll(".tl-node").forEach(node => {
-                node.classList.toggle("hidden-node", selectedEra !== "all" && node.dataset.era !== selectedEra);
-            });
-        });
-    });
-
-    // Elemen Chat & Triple Mode
-    const apiKeyInput = document.getElementById("groq-api-key");
-    const modelSelect = document.getElementById("groq-model");
-    const activeModelBadge = document.getElementById("active-model-badge");
-    const activeSidePill = document.getElementById("active-side-pill");
-    const apiFeedback = document.getElementById("api-feedback");
-
-    const sideBtnA = document.getElementById("side-btn-a");
-    const sideBtnB = document.getElementById("side-btn-b");
-    const sideBtnC = document.getElementById("side-btn-c");
-
-    const charVisionBadge = document.getElementById("char-vision-badge");
-    const charAvatarRing = document.getElementById("char-avatar-ring");
-    const activeCharAvatar = document.getElementById("active-char-avatar");
-    const charNameEl = document.getElementById("char-name");
-    const charSubtitleEl = document.getElementById("char-subtitle");
-    const charBondBadge = document.getElementById("char-bond-badge");
-    const meterLabelEl = document.getElementById("meter-label");
-    const obsessionVal = document.getElementById("obsession-val");
-    const obsessionBar = document.getElementById("obsession-bar");
-    const moodIndicator = document.getElementById("mood-indicator");
-
-    const chatHeaderAvatar = document.getElementById("chat-header-avatar");
-    const chatHeaderName = document.getElementById("chat-header-name");
-    const typingStatus = document.getElementById("typing-status");
-    const chatMessages = document.getElementById("chat-messages");
-    const chatForm = document.getElementById("chat-form");
-    const userInput = document.getElementById("user-input");
-    const sendBtn = document.getElementById("send-btn");
-
-    if (apiKeyInput) apiKeyInput.value = companion.apiKey;
-    if (modelSelect) modelSelect.value = companion.model;
-    if (activeModelBadge) activeModelBadge.textContent = MODEL_LABELS[companion.model] || companion.model;
-
-    function renderPersonaUI(pKey, sKey = "a") {
-        companion.switchPersonaAndSide(pKey, sKey);
-        const profile = companion.getActiveProfile();
-        const side = companion.getActiveSide();
-        const session = companion.getActiveSession();
-
-        document.querySelectorAll(".persona-btn").forEach(b => {
-            b.classList.toggle("active", b.dataset.persona === pKey);
-        });
-
-        if (sideBtnA) { sideBtnA.textContent = profile.sides.a.label; sideBtnA.classList.toggle("active", sKey === "a"); }
-        if (sideBtnB) { sideBtnB.textContent = profile.sides.b.label; sideBtnB.classList.toggle("active", sKey === "b"); }
-        if (sideBtnC) { sideBtnC.textContent = profile.sides.c.label; sideBtnC.classList.toggle("active", sKey === "c"); }
-
-        if (charVisionBadge) charVisionBadge.textContent = profile.visionBadge;
-        if (charAvatarRing) {
-            charAvatarRing.className = "char-avatar";
-            if (pKey === "citlali") charAvatarRing.classList.add("citlali-mode");
-            if (pKey === "furina") charAvatarRing.classList.add("furina-mode");
-            if (pKey === "keqing") charAvatarRing.classList.add("keqing-mode");
-            if (sKey === "b") charAvatarRing.classList.add("side-b-glow");
-            if (sKey === "c") charAvatarRing.classList.add("side-c-glow");
-        }
-
-        if (activeCharAvatar) applyAvatarWithFallback(activeCharAvatar, profile.assets);
-        if (chatHeaderAvatar) applyAvatarWithFallback(chatHeaderAvatar, profile.assets);
-
-        if (charNameEl) charNameEl.textContent = profile.name;
-        if (chatHeaderName) chatHeaderName.textContent = profile.name;
-        if (activeSidePill) activeSidePill.textContent = side.pill;
-        if (charSubtitleEl) charSubtitleEl.textContent = side.subtitle;
-        if (charBondBadge) charBondBadge.textContent = side.bondBadge;
-        if (meterLabelEl) meterLabelEl.textContent = side.meterLabel;
-        if (obsessionVal) obsessionVal.textContent = `${session.level}%`;
-        if (obsessionBar) obsessionBar.style.width = `${session.level}%`;
-        if (moodIndicator) moodIndicator.textContent = side.defaultMood;
-        if (typingStatus) typingStatus.textContent = side.idleTyping;
-        if (userInput) userInput.placeholder = side.placeholder;
-
-        if (chatMessages) {
-            chatMessages.innerHTML = "";
-            appendMessage("ai", `${profile.name} (${side.pill})`, side.welcomeText, false);
-            session.history.forEach(msg => {
-                if (msg.role === "user") appendMessage("user", "Traveler", msg.content, false);
-                else if (msg.role === "assistant") appendMessage("ai", `${profile.name} (${side.pill})`, msg.content, false);
-            });
-        }
-    }
-
-    document.querySelectorAll(".persona-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-            renderPersonaUI(btn.dataset.persona, "a");
-        });
-    });
-
-    [sideBtnA, sideBtnB, sideBtnC].filter(Boolean).forEach(btn => {
-        btn.addEventListener("click", () => {
-            renderPersonaUI(companion.currentPersonaKey, btn.dataset.side);
-        });
-    });
-
-    renderPersonaUI("ayaka", "a");
-
-    if (modelSelect) {
-        modelSelect.addEventListener("change", () => {
-            companion.setCredentials(apiKeyInput ? apiKeyInput.value : "", modelSelect.value);
-            if (activeModelBadge) activeModelBadge.textContent = MODEL_LABELS[companion.model] || companion.model;
-            showFeedback(`✓ Model diubah ke ${MODEL_LABELS[companion.model]}.`, "#74d4ff");
-        });
-    }
-
-    const toggleKeyBtn = document.getElementById("toggle-key-btn");
-    if (toggleKeyBtn && apiKeyInput) {
-        toggleKeyBtn.addEventListener("click", function () {
-            const isPass = apiKeyInput.type === "password";
-            apiKeyInput.type = isPass ? "text" : "password";
-            this.textContent = isPass ? "🙈" : "👁️";
-        });
-    }
-
-    const saveKeyBtn = document.getElementById("save-key-btn");
-    if (saveKeyBtn) {
-        saveKeyBtn.addEventListener("click", () => {
-            companion.setCredentials(apiKeyInput.value, modelSelect.value);
-            if (activeModelBadge) activeModelBadge.textContent = MODEL_LABELS[companion.model] || companion.model;
-            showFeedback("✓ API Key pribadimu tersimpan di browser.", "#4ade80");
-        });
-    }
-
-    const testKeyBtn = document.getElementById("test-key-btn");
-    if (testKeyBtn) {
-        testKeyBtn.addEventListener("click", async () => {
-            showFeedback("⏳ Menguji koneksi ke Groq...", "#74d4ff");
-            try {
-                await companion.testConnection(apiKeyInput.value);
-                companion.setCredentials(apiKeyInput.value, modelSelect.value);
-                showFeedback("✓ Koneksi berhasil! API Key aktif.", "#4ade80");
-            } catch (err) {
-                showFeedback(`✕ ${err.message}`, "#ff6b9d");
-            }
-        });
-    }
-
-    function showFeedback(text, color) {
-        if (!apiFeedback) return;
-        apiFeedback.style.color = color;
-        apiFeedback.textContent = text;
-        setTimeout(() => {
-            if (apiFeedback.textContent === text) {
-                apiFeedback.style.color = "";
-                apiFeedback.textContent = "API Key disimpan lokal di browser-mu sendiri.";
-            }
-        }, 4500);
-    }
-
-    const clearChatBtn = document.getElementById("clear-chat");
-    if (clearChatBtn) {
-        clearChatBtn.addEventListener("click", () => {
-            companion.resetMemory();
-            renderPersonaUI(companion.currentPersonaKey, companion.currentSideKey);
-        });
-    }
-
-    if (userInput && chatForm) {
-        userInput.addEventListener("keydown", (e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                chatForm.dispatchEvent(new Event("submit"));
-            }
-        });
-
-        chatForm.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const text = userInput.value.trim();
-            if (!text) return;
-
-            companion.setCredentials(apiKeyInput ? apiKeyInput.value : "", modelSelect ? modelSelect.value : companion.model);
-            const profile = companion.getActiveProfile();
-            const side = companion.getActiveSide();
-
-            appendMessage("user", "Traveler", text, false);
-            userInput.value = "";
-            setLoading(true);
-
-            try {
-                const result = await companion.askCompanion(text);
-                if (obsessionVal) obsessionVal.textContent = `${result.emotion.level}%`;
-                if (obsessionBar) obsessionBar.style.width = `${result.emotion.level}%`;
-                if (moodIndicator) moodIndicator.textContent = result.emotion.mood;
-                appendMessage("ai", `${profile.name} (${side.pill})`, result.reply, true);
-            } catch (err) {
-                appendMessage("ai", "System Ley Line", `⚠️ ${err.message}`, false);
-            } finally {
-                setLoading(false);
-            }
-        });
-    }
-
-    function setLoading(loading) {
-        const profile = companion.getActiveProfile();
-        const side = companion.getActiveSide();
-        if (userInput) userInput.disabled = loading;
-        if (sendBtn) sendBtn.disabled = loading;
-        if (typingStatus) {
-            typingStatus.textContent = loading
-                ? `${profile.name} sedang merangkai kata untukmu...`
-                : side.idleTyping;
-        }
-        if (!loading && userInput) userInput.focus();
-    }
-
-    function appendMessage(role, sender, rawText, useTypewriter) {
-        if (!chatMessages) return;
-        const profile = companion.getActiveProfile();
-        const personaClass = role === "ai" ? `${companion.currentPersonaKey}-bubble` : "";
-        const wrapper = document.createElement("div");
-        wrapper.className = `msg-wrapper ${role} ${personaClass}`;
-
-        if (role === "ai") {
-            const avatar = document.createElement("img");
-            avatar.className = "chat-avatar";
-            avatar.alt = profile.name;
-            applyAvatarWithFallback(avatar, profile.assets);
-            wrapper.appendChild(avatar);
-        }
-
-        const body = document.createElement("div");
-        body.className = "msg-body";
-        const senderEl = document.createElement("div");
-        senderEl.className = "msg-sender";
-        senderEl.textContent = sender;
-        const bubbleEl = document.createElement("div");
-        bubbleEl.className = "msg-bubble";
-        body.appendChild(senderEl);
-        body.appendChild(bubbleEl);
-        wrapper.appendChild(body);
-        chatMessages.appendChild(wrapper);
-
-        if (!useTypewriter) {
-            bubbleEl.innerHTML = formatRichText(rawText);
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-            return;
-        }
-
-        let idx = 0;
-        const timer = setInterval(() => {
-            idx += 4;
-            bubbleEl.innerHTML = formatRichText(rawText.slice(0, idx));
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-            if (idx >= rawText.length) {
-                clearInterval(timer);
-                bubbleEl.innerHTML = formatRichText(rawText);
-            }
-        }, 16);
-    }
-
-    function formatRichText(str) {
-        return str
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-            .replace(/\*(.*?)\*/g, "<em>*$1*</em>")
-            .replace(/\n/g, "<br>");
-    }
-});
-
-/* =========================================================
-   3. RESONANSI, RESIN, PRIMOGEMS & WISH GENSHIN ASLI
-   ========================================================= */
-document.querySelectorAll(".v-orb").forEach(orb => {
-    orb.addEventListener("click", () => {
-        document.querySelectorAll(".v-orb").forEach(o => o.classList.remove("active"));
-        orb.classList.add("active");
-        document.body.setAttribute("data-vision", orb.dataset.setVision);
-    });
-});
-
-let primogems = 16000;
-let resin = 200;
-let pityCounter = 0;
-const primoDisplay = document.getElementById("primo-count");
-const hudPrimoDisplay = document.getElementById("hud-primo-count");
-const resinDisplay = document.getElementById("resin-count");
-const pityDisplay = document.getElementById("pity-count");
-const wishResults = document.getElementById("wish-results");
-
-function updatePrimogems(amount) {
-    primogems += amount;
-    if (primoDisplay) primoDisplay.textContent = primogems;
-    if (hudPrimoDisplay) hudPrimoDisplay.textContent = primogems;
-}
-
-const addPrimoBtn = document.getElementById("add-primo-btn");
-if (addPrimoBtn) addPrimoBtn.addEventListener("click", () => updatePrimogems(1600));
-const hudAddPrimo = document.getElementById("hud-add-primo");
-if (hudAddPrimo) hudAddPrimo.addEventListener("click", () => updatePrimogems(1600));
-const condenseBtn = document.getElementById("condense-resin-btn");
-if (condenseBtn) {
-    condenseBtn.addEventListener("click", () => {
-        if (resin < 40) return alert("Original Resin tidak cukup (butuh 40 Resin).");
-        resin -= 40;
-        if (resinDisplay) resinDisplay.textContent = resin;
-        updatePrimogems(60);
-    });
-}
-setInterval(() => { if (resin < 200) { resin++; if (resinDisplay) resinDisplay.textContent = resin; } }, 4000);
-
-document.querySelectorAll(".claim-quest-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-        if (btn.classList.contains("claimed")) return;
-        updatePrimogems(parseInt(btn.dataset.reward, 10) || 60);
-        btn.classList.add("claimed");
-        btn.textContent = "✓ Diklaim";
-    });
-});
-
-const CHARACTER_ROSTER_5_STAR = [
-    { name: "Kamisato Ayaka", star: 5, rateUp: true, element: "❄️ Cryo", weapon: "Sword", region: "Inazuma", title: "Frostflake Heron", constellation: "Grus Nivis", quote: "Seorang pedang bagaikan teh; setelah pahitnya tempaan, tersisa keharuman abadi.", code: "Ayaka" },
-    { name: "Citlali", star: 5, rateUp: true, element: "🔮 Cryo", weapon: "Catalyst", region: "Natlan", title: "Obsidian Tzitzimitl", constellation: "Patina Anima", quote: "Bintang-bintang sudah meramalkan kedatanganmu... b-bukan berarti aku menunggumu!", code: "Citlali" },
-    { name: "Furina", star: 5, rateUp: true, element: "💧 Hydro", weapon: "Sword", region: "Fontaine", title: "Endless Solo of Solitude", constellation: "Animula Choragi", quote: "Biarkan seluruh dunia bertepuk tangan untuk babak paling megah ini!", code: "Furina" },
-    { name: "Keqing", star: 5, rateUp: true, element: "⚡ Electro", weapon: "Sword", region: "Liyue", title: "Driving Thunder", constellation: "Trulla Cementarii", quote: "Ayo bergerak! Masa depan Liyue dibangun oleh tangan manusia sendiri.", code: "Keqing" },
-    { name: "Raiden Shogun", star: 5, rateUp: false, element: "⚡ Electro", weapon: "Polearm", region: "Inazuma", title: "Plane of Euthymia", constellation: "Imperatrix Umbrosa", quote: "Kilat abadi menerangi keheningan Narukami.", code: "Shougun" },
-    { name: "Mavuika", star: 5, rateUp: false, element: "🔥 Pyro", weapon: "Claymore", region: "Natlan", title: "Night-Igniting Flame", constellation: "Sol Invictus", quote: "Untuk Natlan, nyala api suci ini tidak akan pernah padam!", code: "Mavuika" },
-    { name: "Nahida", star: 5, rateUp: false, element: "🌿 Dendro", weapon: "Catalyst", region: "Sumeru", title: "Physic of Purity", constellation: "Sapientia Oromasdis", quote: "Segala pengetahuan di bawah naungan Irminsul terhubung dalam mimpi.", code: "Nahida" },
-    { name: "Zhongli", star: 5, rateUp: false, element: "🪨 Geo", weapon: "Polearm", region: "Liyue", title: "Vago Mundo", constellation: "Lapis Dei", quote: "Osmanthus wine terasa sama seperti yang kuingat...", code: "Zhongli" }
-];
-
-const CHARACTER_ROSTER_4_STAR = [
-    { name: "Ororon", star: 4, element: "⚡ Electro", weapon: "Bow", region: "Natlan", title: "Shadow of the Night-Wind", constellation: "Vampyrus Noctis", quote: "Nenek Citlali sering mengomel, tapi dia selalu menjaga semua orang.", code: "Olorun" },
-    { name: "Thoma", star: 4, element: "🔥 Pyro", weapon: "Polearm", region: "Inazuma", title: "Protector From Afar", constellation: "Rubeum Scutum", quote: "Serahkan urusan rumah tangga Klan Kamisato padaku!", code: "Tohma" },
-    { name: "Xingqiu", star: 4, element: "💧 Hydro", weapon: "Sword", region: "Liyue", title: "Juvenile Galant", constellation: "Fabulae Textile", quote: "Seni pedang Guhua mengalir tenang bagaikan hujan.", code: "Xingqiu" },
-    { name: "Bennett", star: 4, element: "🔥 Pyro", weapon: "Sword", region: "Mondstadt", title: "Trial by Fire", constellation: "Rota Calamitas", quote: "Tim Petualang Benny siap berangkat!", code: "Bennett" },
-    { name: "Fischl", star: 4, element: "⚡ Electro", weapon: "Bow", region: "Mondstadt", title: "Prinzessin der Verurteilung!", constellation: "Corvus", quote: "Aku turun ke dunia fana bersama Oz!", code: "Fischl" },
-    { name: "Xiangling", star: 4, element: "🔥 Pyro", weapon: "Polearm", region: "Liyue", title: "Exquisite Delicacy", constellation: "Trulla", quote: "Ayo Guoba! Saatnya memasak!", code: "Xiangling" },
-    { name: "Sucrose", star: 4, element: "🌪️ Anemo", weapon: "Catalyst", region: "Mondstadt", title: "Harmless Sweetie", constellation: "Ampulla", quote: "Eksperimen bio-alkimia ini sangat stabil!", code: "Sucrose" },
-    { name: "Charlotte", star: 4, element: "❄️ Cryo", weapon: "Catalyst", region: "Fontaine", title: "Lens of Verity", constellation: "Hulda", quote: "Cekrek! Momen ini pasti jadi berita utama!", code: "Charlotte" }
-];
-
-const wishOverlay = document.getElementById("wish-animation-overlay");
-const meteorStage = document.getElementById("wish-meteor-stage");
-const meteorStreak = document.getElementById("meteor-streak");
-const revealStage = document.getElementById("wish-reveal-stage");
-const revealBgGlow = document.getElementById("reveal-bg-glow");
-const revealSplashImg = document.getElementById("reveal-splash-img");
-const revealElement = document.getElementById("reveal-element");
-const revealCharName = document.getElementById("reveal-char-name");
-const revealStars = document.getElementById("reveal-stars");
-const revealTitle = document.getElementById("reveal-title");
-const revealQuote = document.getElementById("reveal-quote");
-const revealCounter = document.getElementById("reveal-counter");
-let currentPullBatch = [];
-let currentRevealIdx = 0;
-let meteorTimeout = null;
-
-function playWishSound(isFiveStar) {
-    try {
-        const ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctxAudio.createOscillator();
-        const gain = ctxAudio.createGain();
-        osc.type = isFiveStar ? "triangle" : "sine";
-        osc.frequency.setValueAtTime(isFiveStar ? 440 : 330, ctxAudio.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(isFiveStar ? 1318.5 : 880, ctxAudio.currentTime + 0.7);
-        gain.gain.setValueAtTime(0.16, ctxAudio.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctxAudio.currentTime + 1.1);
-        osc.connect(gain);
-        gain.connect(ctxAudio.destination);
-        osc.start();
-        osc.stop(ctxAudio.currentTime + 1.1);
-    } catch (e) {}
-}
-
-function showRevealCharacter(idx) {
-    if (idx >= currentPullBatch.length) return finishWishSequence();
-    currentRevealIdx = idx;
-    const charData = currentPullBatch[idx];
-    if (revealBgGlow) revealBgGlow.className = `reveal-bg-glow glow-${charData.star}`;
-    if (revealSplashImg) applySplashWithFallback(revealSplashImg, getCharAssets(charData.code));
-    if (revealElement) revealElement.textContent = `${charData.element} • ${charData.weapon.toUpperCase()}`;
-    if (revealCharName) revealCharName.textContent = charData.name;
-    if (revealStars) { revealStars.className = `reveal-stars s${charData.star}`; revealStars.textContent = "★".repeat(charData.star); }
-    if (revealTitle) revealTitle.textContent = `"${charData.title}"`;
-    if (revealQuote) revealQuote.textContent = `“${charData.quote}”`;
-    if (revealCounter) revealCounter.textContent = `${idx + 1}/${currentPullBatch.length}`;
-    playWishSound(charData.star === 5);
-}
-
-function startRevealStage() {
-    clearTimeout(meteorTimeout);
-    if (meteorStage) meteorStage.classList.add("hidden");
-    if (revealStage) revealStage.classList.remove("hidden");
-    showRevealCharacter(0);
-}
-
-function finishWishSequence() {
-    clearTimeout(meteorTimeout);
-    if (wishOverlay) wishOverlay.classList.add("hidden");
-    if (meteorStage) meteorStage.classList.add("hidden");
-    if (revealStage) revealStage.classList.add("hidden");
-    if (!wishResults) return;
-    wishResults.innerHTML = "";
-    [...currentPullBatch].sort((a, b) => b.star - a.star).forEach(charData => {
-        const card = document.createElement("div");
-        card.className = `wish-item star-${charData.star}`;
-        card.innerHTML = `
-            <div class="wish-portrait-box">
-                <span class="wish-el-pill">${charData.element}</span>
-                <img class="wish-char-splash" alt="${charData.name}">
-            </div>
-            <div class="wish-body">
-                <div class="wish-stars">${"★".repeat(charData.star)} ${charData.rateUp ? "• RATE UP" : ""}</div>
-                <h4>${charData.name}</h4>
-                <div class="wish-char-title">"${charData.title}"</div>
-                <div class="wish-meta-tags">
-                    <span class="wish-tag">⚔️ ${charData.weapon}</span>
-                    <span class="wish-tag">🗺️ ${charData.region}</span>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luqman — Teyvat Archive & AI Companion</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body data-vision="cryo">
+
+    <!-- LOADING SCREEN -->
+    <div id="genshin-loader">
+        <div class="gi-load-center">
+            <div class="gi-elements-bar">
+                <div class="gi-el-slot" data-el="pyro">
+                    <svg viewBox="0 0 64 64"><path d="M32 6C24 18 14 25 14 39c0 10 8 19 18 19s18-9 18-19c0-7-4-13-8-18-1 5-4 8-7 8 2-7-1-16-3-23z"/></svg>
                 </div>
-                <p class="wish-quote">“${charData.quote}”</p>
-            </div>`;
-        applySplashWithFallback(card.querySelector(".wish-char-splash"), getCharAssets(charData.code));
-        wishResults.appendChild(card);
-    });
-}
+                <div class="gi-el-slot" data-el="hydro">
+                    <svg viewBox="0 0 64 64"><path d="M32 8C21 23 15 32 15 41c0 9.4 7.6 17 17 17s17-7.6 17-17c0-9-6-18-17-33zm0 41c-5 0-9-4-9-9 0-3 2-7 9-16 7 9 9 13 9 16 0 5-4 9-9 9z"/></svg>
+                </div>
+                <div class="gi-el-slot" data-el="anemo">
+                    <svg viewBox="0 0 64 64"><path d="M32 10c-12 0-22 10-22 22 0 9 6 17 14 20-3-4-4-9-2-14 2-6 8-9 14-8 5 1 9 5 9 10 0 4-3 7-7 7-3 0-5-2-5-4 0-2 2-3 3-3 1 0 2 1 2 2 3-1 4-4 3-7-2-4-7-6-11-4-5 2-7 8-5 13 3 7 11 10 18 7 8-3 13-11 13-20 0-12-10-21-21-21z"/></svg>
+                </div>
+                <div class="gi-el-slot" data-el="electro">
+                    <svg viewBox="0 0 64 64"><path d="M36 6L16 35h14l-4 23 22-30H34l2-22z"/></svg>
+                </div>
+                <div class="gi-el-slot" data-el="dendro">
+                    <svg viewBox="0 0 64 64"><path d="M32 8C19 16 14 28 18 41c3 9 10 14 14 15 4-1 11-6 14-15 4-13-1-25-14-33zm0 12c6 6 8 14 5 22-2 5-5 8-5 8s-3-3-5-8c-3-8-1-16 5-22z"/></svg>
+                </div>
+                <div class="gi-el-slot" data-el="cryo">
+                    <svg viewBox="0 0 64 64"><path d="M30 6h4v22l19-11 2 3.5L36 31.5l19 11-2 3.5-19-11V58h-4V35.5l-19 11-2-3.5 19-11L9 20.5 11 17l19 11V6z"/></svg>
+                </div>
+                <div class="gi-el-slot" data-el="geo">
+                    <svg viewBox="0 0 64 64"><path d="M32 7L11 32l21 25 21-25L32 7zm0 11l12 14-12 14-12-14 12-14z"/></svg>
+                </div>
+            </div>
 
-const skipWishBtn = document.getElementById("skip-wish-btn");
-if (skipWishBtn) skipWishBtn.addEventListener("click", e => { e.stopPropagation(); startRevealStage(); });
-const skipRevealBtn = document.getElementById("skip-reveal-btn");
-if (skipRevealBtn) skipRevealBtn.addEventListener("click", e => { e.stopPropagation(); finishWishSequence(); });
-const revealClickArea = document.getElementById("reveal-click-area");
-if (revealClickArea) revealClickArea.addEventListener("click", () => showRevealCharacter(currentRevealIdx + 1));
+            <div class="gi-load-bar-track">
+                <div class="gi-load-bar-fill" id="elements-fill"></div>
+            </div>
+        </div>
 
-function doWish(count) {
-    const cost = count * 160;
-    if (primogems < cost) return alert("Primogems tidak cukup!");
-    updatePrimogems(-cost);
-    currentPullBatch = [];
-    for (let i = 0; i < count; i++) {
-        pityCounter++;
-        const chance = pityCounter >= 90 ? 100 : (pityCounter >= 74 ? 28 : 5);
-        let charData;
-        if (Math.random() * 100 < chance) {
-            const pool = Math.random() < 0.65 ? CHARACTER_ROSTER_5_STAR.filter(c => c.rateUp) : CHARACTER_ROSTER_5_STAR.filter(c => !c.rateUp);
-            charData = pool[Math.floor(Math.random() * pool.length)];
-            pityCounter = 0;
-        } else {
-            charData = CHARACTER_ROSTER_4_STAR[Math.floor(Math.random() * CHARACTER_ROSTER_4_STAR.length)];
-        }
-        currentPullBatch.push(charData);
-    }
-    if (pityDisplay) pityDisplay.textContent = pityCounter;
-    const hasFiveStar = currentPullBatch.some(c => c.star === 5);
-    if (meteorStreak) {
-        meteorStreak.className = `meteor-streak ${hasFiveStar ? "star-5" : "star-4"}`;
-        meteorStreak.style.animation = "none";
-        void meteorStreak.offsetWidth;
-        meteorStreak.style.animation = "";
-    }
-    if (wishOverlay) wishOverlay.classList.remove("hidden");
-    if (meteorStage) meteorStage.classList.remove("hidden");
-    if (revealStage) revealStage.classList.add("hidden");
-    playWishSound(hasFiveStar);
-    clearTimeout(meteorTimeout);
-    meteorTimeout = setTimeout(startRevealStage, 1850);
-}
+        <div class="gi-load-footer">
+            <div class="gi-tip-divider"><span></span><i>✦</i><span></span></div>
+            <h4 id="tip-title">Teyvat Chronicle • Luqman</h4>
+            <p id="loading-text">Menyelaraskan Ley Line dan arsip Irminsul...</p>
+            <button id="enter-gate-btn" class="gi-enter-btn hidden">Klik untuk Memasuki Teyvat ✦</button>
+            <div class="gi-uid-watermark">UID: 800000001 • Teyvat Archive</div>
+        </div>
+    </div>
 
-/* Partikel & Ambient Audio */
-const canvas = document.getElementById("particle-canvas");
-if (canvas) {
-    const ctx = canvas.getContext("2d");
-    let particles = [];
-    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
-    for (let i = 0; i < 42; i++) {
-        particles.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: Math.random() * 3 + 1.5, dx: Math.random() - 0.5, dy: Math.random() * 1.2 + 0.4, isSakura: Math.random() > 0.5 });
-    }
-    (function animateParticles() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        particles.forEach(p => {
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fillStyle = p.isSakura ? "rgba(255, 183, 213, 0.55)" : "rgba(180, 235, 255, 0.6)";
-            ctx.fill();
-            p.x += p.dx; p.y += p.dy;
-            if (p.y > canvas.height) { p.y = -5; p.x = Math.random() * canvas.width; }
-            if (p.x > canvas.width) p.x = 0;
-            if (p.x < 0) p.x = canvas.width;
-        });
-        requestAnimationFrame(animateParticles);
-    })();
-}
+    <!-- WISH ANIMATION OVERLAY -->
+    <div id="wish-animation-overlay" class="wish-overlay hidden">
+        <div id="wish-meteor-stage" class="meteor-stage">
+            <div id="meteor-streak" class="meteor-streak star-4"></div>
+            <button id="skip-wish-btn" class="gi-skip-btn">Lewati ⏩</button>
+        </div>
+        <div id="wish-reveal-stage" class="reveal-stage hidden">
+            <button id="skip-reveal-btn" class="gi-skip-btn">Lewati Semua ⏩</button>
+            <div class="reveal-content" id="reveal-click-area">
+                <img id="reveal-splash-img" src="" alt="Character Art">
+                <div class="reveal-info-panel">
+                    <div class="reveal-element-badge" id="reveal-element">❄️ CRYO</div>
+                    <h2 id="reveal-char-name">Kamisato Ayaka</h2>
+                    <div class="reveal-stars" id="reveal-stars">★★★★★</div>
+                    <p id="reveal-title">"Frostflake Heron"</p>
+                    <p id="reveal-quote">“...”</p>
+                    <span class="reveal-tap-hint">✦ Klik di mana saja untuk lanjut (<span id="reveal-counter">1/10</span>) ✦</span>
+                </div>
+            </div>
+        </div>
+    </div>
 
-let audioCtx = null, bgmPlaying = false, bgmTimer = null;
-function playGateSound() {
-    try {
-        const ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctxAudio.createOscillator(), gain = ctxAudio.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(523.25, ctxAudio.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(1046.5, ctxAudio.currentTime + 0.8);
-        gain.gain.setValueAtTime(0.15, ctxAudio.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctxAudio.currentTime + 1.2);
-        osc.connect(gain); gain.connect(ctxAudio.destination); osc.start(); osc.stop(ctxAudio.currentTime + 1.2);
-    } catch (e) {}
-}
+    <canvas id="particle-canvas"></canvas>
 
-const bgmToggle = document.getElementById("bgm-toggle");
-if (bgmToggle) {
-    bgmToggle.addEventListener("click", function () {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        bgmPlaying = !bgmPlaying;
-        this.textContent = bgmPlaying ? "🔊" : "🔇";
-        if (bgmPlaying) {
-            const notes = [293.66, 329.63, 349.23, 440, 466.16, 587.33];
-            bgmTimer = setInterval(() => {
-                if (!bgmPlaying) return;
-                const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-                osc.type = "triangle";
-                osc.frequency.value = notes[Math.floor(Math.random() * notes.length)];
-                gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.8);
-                osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 1.8);
-            }, 1400);
-        } else clearInterval(bgmTimer);
-    });
-}
+    <!-- HUD ATAS -->
+    <header class="genshin-hud-top">
+        <div class="hud-left">
+            <div class="paimon-emblem"><span>L</span></div>
+            <div class="player-uid-box">
+                <div class="player-name-row">
+                    <h1>LUQMAN ARCHIVE</h1>
+                    <span class="ar-badge">AR 60</span>
+                </div>
+                <small>UID: 800000001 • Server Asia</small>
+            </div>
+        </div>
+
+        <nav class="hud-nav">
+            <button type="button" class="page-switch-btn active" data-target="page-luqman">👑 Profil Luqman</button>
+            <button type="button" class="page-switch-btn" data-target="page-projects">❖ Proyek Teyvat</button>
+        </nav>
+
+        <div class="hud-right">
+            <div class="resource-pill">
+                <span>💎</span>
+                <strong id="hud-primo-count">16000</strong>
+                <button type="button" id="hud-add-primo" class="mini-plus">+</button>
+            </div>
+            <div class="vision-orb-selector">
+                <button type="button" class="v-orb active" data-set-vision="cryo" style="--orb-color:#74d4ff;"></button>
+                <button type="button" class="v-orb" data-set-vision="electro" style="--orb-color:#c57aff;"></button>
+                <button type="button" class="v-orb" data-set-vision="pyro" style="--orb-color:#ff6b5b;"></button>
+                <button type="button" class="v-orb" data-set-vision="hydro" style="--orb-color:#4da6ff;"></button>
+                <button type="button" class="v-orb" data-set-vision="geo" style="--orb-color:#f5c542;"></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- HALAMAN 1: PROFIL LUQMAN -->
+    <main id="page-luqman" class="main-page active-page">
+        <div class="container">
+            <section class="luqman-hero-grid">
+                <div class="genshin-frame profile-intro-card">
+                    <span class="subtitle-gold">TRAVELER & DIGITAL ARCHITECT</span>
+                    <h2 class="hero-name">Luqman</h2>
+                    <p class="hero-desc">
+                        Selamat datang di arsip pribadi <strong>Luqman</strong>. Dilengkapi <strong>4 karakter AI Companion</strong> (Ayaka, Citlali, Furina, dan Keqing) yang masing-masing punya <strong>3 mode gaya bicara</strong> termasuk mode <em>Twist</em>.
+                    </p>
+                    <div class="hero-stats-row">
+                        <div class="h-stat"><span>Adventure Rank</span><strong>60 (Max)</strong></div>
+                        <div class="h-stat"><span>Wilayah</span><strong>Inazuma, Liyue, Fontaine & Natlan</strong></div>
+                        <div class="h-stat"><span>AI Companion</span><strong>4 Karakter × 3 Mode</strong></div>
+                    </div>
+                    <button type="button" class="cta-enter-project page-switch-btn" data-target="page-projects">
+                        ✦ BUKA PROYEK TEYVAT ✦
+                    </button>
+                </div>
+
+                <div class="genshin-frame trivia-card">
+                    <div class="trivia-header">
+                        <h3>📜 Trivia Arsip Luqman</h3>
+                        <button type="button" id="next-trivia-btn" class="genshin-btn gold-fill">Acak Trivia ↻</button>
+                    </div>
+                    <span id="trivia-category" class="trivia-tag">ARSIP #01</span>
+                    <h4 id="trivia-heading">Memuat...</h4>
+                    <p id="trivia-body">Memuat arsip...</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- HALAMAN 2: PROYEK TEYVAT -->
+    <main id="page-projects" class="main-page">
+        <div class="container">
+            <div class="project-subnav">
+                <button type="button" class="sub-tab-btn active" data-subtab="proj-ai">✨ AI Companion</button>
+                <button type="button" class="sub-tab-btn" data-subtab="proj-wish">🌠 Simulator Wish</button>
+                <button type="button" class="sub-tab-btn back-home page-switch-btn" data-target="page-luqman">← Profil Luqman</button>
+            </div>
+
+            <!-- SUB-TAB 1: AI COMPANION -->
+            <section id="proj-ai" class="sub-section active">
+                <div class="ai-layout">
+                    <aside class="genshin-frame character-card">
+                        <div class="persona-switcher quad-grid">
+                            <button type="button" class="persona-btn active" data-persona="ayaka">❄️ Ayaka</button>
+                            <button type="button" class="persona-btn" data-persona="citlali">🔮 Citlali</button>
+                            <button type="button" class="persona-btn" data-persona="furina">💧 Furina</button>
+                            <button type="button" class="persona-btn" data-persona="keqing">⚡ Keqing</button>
+                        </div>
+
+                        <div class="side-switcher tri-grid">
+                            <button type="button" class="side-btn active" id="side-btn-a" data-side="a">Mode 1</button>
+                            <button type="button" class="side-btn" id="side-btn-b" data-side="b">Mode 2</button>
+                            <button type="button" class="side-btn twist-btn" id="side-btn-c" data-side="c">Twist</button>
+                        </div>
+
+                        <div class="char-banner">
+                            <div class="vision-badge" id="char-vision-badge">❄️ CRYO</div>
+                            <div class="char-avatar" id="char-avatar-ring">
+                                <img id="active-char-avatar" src="https://enka.network/ui/UI_AvatarIcon_Ayaka.png" alt="Avatar">
+                            </div>
+                            <h2 id="char-name">Kamisato Ayaka</h2>
+                            <p class="char-title" id="char-subtitle">"Shirasagi Himegimi"</p>
+                        </div>
+
+                        <div class="api-box">
+                            <label for="groq-api-key">🔑 Groq API Key (Lokal Browser)</label>
+                            <div class="key-input-group">
+                                <input type="password" id="groq-api-key" placeholder="Tempel gsk_... milikmu">
+                                <button type="button" id="toggle-key-btn">👁️</button>
+                            </div>
+                            <label for="groq-model">🧠 Model Groq</label>
+                            <select id="groq-model">
+                                <option value="llama-3.3-70b-versatile" selected>Llama 3.3 70B Versatile</option>
+                                <option value="llama-3.1-8b-instant">Llama 3.1 8B Instant</option>
+                                <option value="openai/gpt-oss-120b">GPT-OSS 120B</option>
+                            </select>
+                            <button type="button" id="save-key-btn" class="genshin-btn gold-fill full-w">Simpan Key</button>
+                            <small id="api-feedback" class="api-hint">Key hanya disimpan di browser kamu sendiri.</small>
+                        </div>
+                    </aside>
+
+                    <div class="genshin-frame chat-panel">
+                        <div class="chat-header">
+                            <div class="chat-header-user">
+                                <img class="header-avatar" id="chat-header-avatar" src="https://enka.network/ui/UI_AvatarIcon_Ayaka.png" alt="Avatar">
+                                <div>
+                                    <strong id="chat-header-name">Kamisato Ayaka</strong>
+                                    <span id="active-side-pill" class="side-pill">Anggun</span>
+                                    <p id="typing-status" class="typing-subtitle">Siap mengobrol...</p>
+                                </div>
+                            </div>
+                            <button type="button" id="clear-chat" class="genshin-btn">Reset Chat</button>
+                        </div>
+
+                        <div class="chat-messages" id="chat-messages"></div>
+
+                        <form id="chat-form" class="chat-input-area">
+                            <textarea id="user-input" rows="2" placeholder="Tulis pesan..." required></textarea>
+                            <button type="submit" id="send-btn">Kirim ✦</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SUB-TAB 2: SIMULATOR WISH -->
+            <section id="proj-wish" class="sub-section">
+                <div class="genshin-frame wish-card">
+                    <div class="wish-header">
+                        <div>
+                            <span class="event-tag">PERMOHONAN • QUAD RATE UP</span>
+                            <h2>Ayaka • Citlali • Furina • Keqing</h2>
+                        </div>
+                        <div class="wish-stats-bar">
+                            <div class="stat-pill">Pity 5★: <strong id="pity-count">0</strong>/90</div>
+                            <div class="stat-pill">💎 <strong id="primo-count">16000</strong></div>
+                            <button type="button" id="add-primo-btn" class="genshin-btn gold-fill">+1600 💎</button>
+                        </div>
+                    </div>
+                    <div class="wish-actions">
+                        <button type="button" class="wish-btn" id="wish-1-btn">Permohonan ×1 <small>(160 💎)</small></button>
+                        <button type="button" class="wish-btn gold" id="wish-10-btn">Permohonan ×10 <small>(1600 💎)</small></button>
+                    </div>
+                    <div id="wish-results" class="wish-results-grid"></div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
